@@ -1,5 +1,5 @@
 // Entry point: load settings, render, and wire global keyboard shortcuts.
-import { store, state, DEFAULTS, DEFAULT_APPS, STYLES, applyStyle, go, $ } from "./core.js";
+import { store, state, DEFAULTS, DEFAULT_APPS, STYLES, applyStyle, applyGlass, go, $ } from "./core.js";
 import { applyWallpaper } from "./wallpaper.js";
 import { loadWeather } from "./weather.js";
 import { startClock, tick } from "./clock.js";
@@ -59,6 +59,7 @@ async function init() {
   state.apps = await store.get("apps", DEFAULT_APPS);
 
   applyStyle();
+  applyGlass();
   applyWallpaper();
   startClock();
   renderApps();

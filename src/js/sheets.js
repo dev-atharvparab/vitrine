@@ -1,5 +1,5 @@
 // Sheets: Reminders, Notes and Settings.
-import { store, state, saveSettings, applyStyle, $, $$ } from "./core.js";
+import { store, state, saveSettings, applyStyle, $, $$, applyGlass } from "./core.js";
 import { renderWidgets } from "./widgets.js";
 import { applyWallpaper, setUploadedWallpaper, hasUploadedWallpaper } from "./wallpaper.js";
 import { loadWeather } from "./weather.js";
@@ -127,6 +127,13 @@ function initSettings() {
   $("#s-dim").oninput = (e) => {
     S.dim = +e.target.value;
     document.documentElement.style.setProperty("--dim", S.dim / 100);
+    saveSettings();
+  };
+
+  $("#s-glass").value = S.glass;
+  $("#s-glass").oninput = (e) => {
+    S.glass = +e.target.value;
+    applyGlass();
     saveSettings();
   };
 

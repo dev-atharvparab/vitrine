@@ -42,8 +42,10 @@ body.spot #wall, body.sheet-open #wall { filter: blur(32px) brightness(.7); tran
    Clear glass: almost no tint, strong blur with boosted colour, a light-catching rim
    (brighter at the top, fading down the sides) and a faint inner glow. */
 :root {
-  --glass-tint: rgba(255, 255, 255, .07);
-  --glass-filter: blur(22px) saturate(185%) brightness(1.04);
+  --glass-blur: 8px;  /* set from Settings → Glass */
+  --glass-k: .2;       /* 0 = clear, 1 = frosted */
+  --glass-tint: rgba(255, 255, 255, calc(.02 + var(--glass-k) * .12));
+  --glass-filter: blur(var(--glass-blur)) saturate(150%) brightness(1.03);
   --glass-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .45),
     inset 0 -1px 0 rgba(255, 255, 255, .06),
@@ -58,7 +60,7 @@ body.spot #wall, body.sheet-open #wall { filter: blur(32px) brightness(.7); tran
   backdrop-filter: var(--glass-filter);
   -webkit-backdrop-filter: var(--glass-filter);
   box-shadow: var(--glass-shadow);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, .28);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 0 8px rgba(0, 0, 0, .25);
 }
 /* the rim: a 1px gradient border drawn with a mask */
 .glass::after, .spot-field::after, .spot-group::after, #sheet::after, #alert::after {

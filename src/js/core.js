@@ -33,6 +33,7 @@ export const DEFAULTS = {
   wallUrl: "",
   wallData: "",
   dim: 12,
+  glass: 80, // how much of the photo shows through the glass, 0-100
 };
 
 /** The first DOCK entries sit in the Glass dock; the rest fill the home screen. */
@@ -68,6 +69,14 @@ export const state = {
   weather: null,
   editing: false,
 };
+
+/** Glass clarity: 100 = nearly bare photo, 0 = heavy frosted glass. */
+export function applyGlass() {
+  const k = (100 - state.S.glass) / 100; // 0..1, how "frosted"
+  const root = document.documentElement.style;
+  root.setProperty("--glass-blur", `${Math.round(1 + k * 32)}px`); // 80% clear → 7px
+  root.setProperty("--glass-k", k.toFixed(2));
+}
 
 export const saveSettings = () => store.set("settings", state.S);
 export const saveApps = () => store.set("apps", state.apps);

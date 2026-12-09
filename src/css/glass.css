@@ -139,6 +139,6 @@ body.editing .app:not(.sys) .minus { display: grid; }
 .widget.calendar { cursor: pointer; }
 
 /* Clear glass stays clear on dark photos and picks up a smoky tint only as the photo behind gets brighter. */
-#glass .widgets .glass { --glass-tint: rgba(16, 16, 20, max(0, (var(--lum-widgets) - .3) * .55)); }
-#glass .bottom .glass { --glass-tint: rgba(16, 16, 20, max(0, (var(--lum-dock) - .3) * .5)); }
+#glass .widgets .glass { --glass-tint: rgba(16, 16, 20, max(0, (var(--lum-widgets) - .3) * (.18 + var(--glass-k) * .4))); }
+#glass .bottom .glass { --glass-tint: rgba(16, 16, 20, max(0, (var(--lum-dock) - .3) * (.15 + var(--glass-k) * .4))); }
 #cal-day { text-shadow: none; font-weight: 800; }
