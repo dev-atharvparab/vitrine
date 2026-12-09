@@ -7,6 +7,7 @@ import { renderApps, initApps, setEditing, onOpenSettings, addDialogOpen, closeA
 import { initSpotlight, openSpotlight, closeSpotlight, spotlightOpen } from "./spotlight.js";
 import { initSheets, openSheet, closeSheet, sheetOpen } from "./sheets.js";
 import { renderWidgets, initBattery } from "./widgets.js";
+import { initCalendar } from "./calendar.js";
 
 /**
  * Every layout is designed on an 860px-tall canvas and zoomed to fit the window,
@@ -32,6 +33,7 @@ function initKeys() {
       if (digit && state.apps[digit[1] - 1]) { e.preventDefault(); return go(state.apps[digit[1] - 1][1]); }
       if (e.code === "KeyT") { e.preventDefault(); return openSheet("tasks"); }
       if (e.code === "KeyN") { e.preventDefault(); return openSheet("notes"); }
+      if (e.code === "KeyC") { e.preventDefault(); return openSheet("calendar"); }
       if (e.code === "KeyS") {
         e.preventDefault();
         state.S.style = STYLES[(STYLES.indexOf(state.S.style) + 1) % STYLES.length];
@@ -66,6 +68,7 @@ async function init() {
   initSpotlight();
   initSheets();
   initKeys();
+  initCalendar();
 
   $("#w-weather").onclick = () =>
     state.S.city ? loadWeather({ force: true }) : openSheet("settings", "#s-city");

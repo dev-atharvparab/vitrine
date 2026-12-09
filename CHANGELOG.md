@@ -11,3 +11,5 @@ All notable changes to this project are documented here. The format follows [Kee
 - Widgets: weather (Open-Meteo), calendar, reminders, notes, battery.
 - Wallpaper from Bing's photo of the day, an image link, or an uploaded photo.
 - Fit-to-window scaling for any display scaling.
+- Month calendar in every style (Alt+C), with month navigation.
+- Adaptive shading: text areas darken according to the wallpaper's brightness.

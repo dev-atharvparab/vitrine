@@ -36,7 +36,7 @@
             </div>
           </div>
 
-          <div class="widget small calendar">
+          <div class="widget small calendar" data-sheet="calendar">
             <div id="cal-day"></div>
             <div id="cal-num"></div>
             <div id="cal-sub">No events today</div>
@@ -86,6 +86,7 @@
       <nav>
         <button data-sheet="tasks">tasks<span id="m-tasks-count"></span> <kbd>alt t</kbd></button>
         <button data-sheet="notes">notes <kbd>alt n</kbd></button>
+        <button data-sheet="calendar">calendar <kbd>alt c</kbd></button>
         <button data-sheet="settings">settings</button>
       </nav>
     </header>
@@ -101,6 +102,11 @@
       <ol id="m-links"></ol>
     </footer>
 
+    <button id="m-cal" data-sheet="calendar" aria-label="Open calendar">
+      <div id="m-cal-title"></div>
+      <div id="m-cal-grid" class="cal-grid"></div>
+    </button>
+
     <div id="m-credit"></div>
   </main>
 
@@ -108,7 +114,7 @@
   <main id="focus" class="screen">
     <div class="f-center">
       <div id="f-clock"></div>
-      <div id="f-date"></div>
+      <button id="f-date" data-sheet="calendar" title="Open calendar"></button>
       <button class="f-search" data-spotlight>
         <svg viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m10.5 10.5 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
         <span>Search or type a URL</span>
@@ -147,6 +153,16 @@
           <ul id="task-list"></ul>
         </div>
         <button id="clear-done" class="link-btn">Clear Completed</button>
+      </section>
+
+      <section data-pane="calendar">
+        <div class="cal-head">
+          <h3 id="cal-title"></h3>
+          <button id="cal-today" class="link-btn">Today</button>
+          <button id="cal-prev" aria-label="Previous month">‹</button>
+          <button id="cal-next" aria-label="Next month">›</button>
+        </div>
+        <div id="cal-grid" class="cal-grid big"></div>
       </section>
 
       <section data-pane="notes">

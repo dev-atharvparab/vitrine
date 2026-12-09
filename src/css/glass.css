@@ -1,16 +1,22 @@
 /* Glass: an iPadOS-style home screen. */
 #glass { --icon: 76px; --r-icon: 18px; }
+body[data-style="glass"] #wall::after {
+  background:
+    linear-gradient(to bottom, rgba(0,0,0, calc(var(--lum-left) * .35)) 0%, rgba(0,0,0,0) 38%),
+    rgba(0, 0, 0, var(--dim));
+}
+
 #glass .stage {
   display: flex; gap: 72px; height: 100%;
   padding: 40px 64px 150px;
 }
 #glass .left { width: 346px; flex-shrink: 0; display: flex; flex-direction: column; }
 
-.lock { padding-left: 4px; margin-bottom: 22px; }
-#g-date { font-size: 20px; font-weight: 600; opacity: .92; text-shadow: 0 1px 12px rgba(0,0,0,.25); }
+.lock { padding-left: 4px; margin-bottom: 22px; text-shadow: var(--text-shadow); }
+#g-date { font-size: 20px; font-weight: 600; }
 #g-clock {
   font-size: 112px; font-weight: 600; line-height: .95; letter-spacing: -.035em;
-  font-variant-numeric: tabular-nums; margin-left: -4px; text-shadow: 0 2px 24px rgba(0,0,0,.18);
+  font-variant-numeric: tabular-nums; margin-left: -4px; text-shadow: 0 2px 6px rgba(0,0,0,.18), 0 4px 30px rgba(0,0,0,.25);
 }
 
 /* ---------- Widgets ---------- */
@@ -101,14 +107,14 @@
 .app:hover .tile { transform: scale(1.06); }
 .app:active .tile { transform: scale(.9); filter: brightness(.8); transition-duration: .1s; }
 .app .label {
-  font-size: 12.5px; font-weight: 500; max-width: 104px; text-align: center;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 6px rgba(0,0,0,.45);
+  font-size: 13.5px; font-weight: 600; max-width: 104px; text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px rgba(0,0,0,.6), 0 0 10px rgba(0,0,0,.35);
 }
 .app.removing { transform: scale(.3); opacity: 0; }
 
 /* ---------- Dock ---------- */
 #glass .bottom { position: absolute; left: 0; right: 0; bottom: 22px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.search-pill { display: flex; align-items: center; gap: 7px; padding: 7px 16px; font-size: 14px; font-weight: 600; transition: transform .3s var(--spring); }
+.search-pill { text-shadow: 0 1px 2px rgba(0,0,0,.3); display: flex; align-items: center; gap: 7px; padding: 7px 16px; font-size: 14px; font-weight: 600; transition: transform .3s var(--spring); }
 .search-pill:hover { transform: scale(1.05); }
 .search-pill svg { width: 13px; height: 13px; }
 .dock { display: flex; gap: 22px; padding: 14px 18px; border-radius: 32px; min-height: 92px; }
@@ -135,3 +141,5 @@ body.editing .app:nth-child(3n) .tile { animation-duration: .31s; }
 body.editing .app:not(.sys) .minus { display: grid; }
 .app.dragging { opacity: .3; }
 .app.drop-target .tile { box-shadow: 0 0 0 3px rgba(255,255,255,.7); }
+
+.widget.calendar { cursor: pointer; }

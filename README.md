@@ -32,6 +32,8 @@ Switch in **Settings → Style**, or press <kbd>Alt</kbd> + <kbd>S</kbd> anywher
 - **Quick search.** Start typing anywhere. Your shortcuts show up first, then web searches. Prefix a query to pick the engine: `yt`, `gpt`, `cl`, `gh`.
 - **Shortcuts.** High-resolution logos, cached locally so tabs open instantly. White logos get a dark tile automatically. Press and hold an icon to rearrange or remove it.
 - **Widgets.** Weather, calendar, reminders, notes and battery. Reminders can be ticked off from the widget itself.
+- **Calendar.** A month view in every style: a widget in Glass, a compact month in Minimal, and the date in Focus. Each opens a full calendar you can page through.
+- **Readable on any photo.** Tabula measures how bright the wallpaper is behind each piece of text and shades only those areas, so text stays legible on snow, sky or night shots.
 - **Wallpaper.** Bing's photo of the day, any image link, or a photo from your computer, with a dim slider.
 - **Fits any screen.** Every layout is designed on a fixed canvas and scaled to the window, so it looks the same at 100%, 125% or 150% display scaling.
 
@@ -63,6 +65,7 @@ Then follow steps 2–4 above, choosing the `src` folder.
 | <kbd>Alt</kbd> + <kbd>1</kbd>…<kbd>9</kbd> | Open shortcut 1–9 |
 | <kbd>Alt</kbd> + <kbd>T</kbd> | Reminders |
 | <kbd>Alt</kbd> + <kbd>N</kbd> | Notes |
+| <kbd>Alt</kbd> + <kbd>C</kbd> | Calendar |
 | <kbd>Alt</kbd> + <kbd>S</kbd> | Next style |
 | <kbd>Esc</kbd> | Close whatever is open |
 
@@ -99,7 +102,8 @@ src/
   js/
     main.js          startup, fit-to-window, keyboard
     core.js          state, storage, defaults
-    clock.js  weather.js  wallpaper.js  icons.js
+    clock.js  calendar.js  weather.js  icons.js
+    wallpaper.js     photo + adaptive shading
     apps.js          shortcuts, dock, wiggle edit mode
     spotlight.js     search
     sheets.js        reminders, notes, settings

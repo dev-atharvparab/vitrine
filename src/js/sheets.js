@@ -6,8 +6,9 @@ import { loadWeather } from "./weather.js";
 import { tick } from "./clock.js";
 import { setEditing, openAddDialog } from "./apps.js";
 import { closeSpotlight } from "./spotlight.js";
+import { resetCalendarSheet } from "./calendar.js";
 
-const TITLES = { tasks: "Reminders", notes: "Notes", settings: "Settings" };
+const TITLES = { tasks: "Reminders", notes: "Notes", calendar: "Calendar", settings: "Settings" };
 
 export const sheetOpen = () => document.body.classList.contains("sheet-open");
 
@@ -15,6 +16,7 @@ export function openSheet(pane, focus) {
   closeSpotlight();
   setEditing(false);
   syncers.forEach((sync) => sync());
+  if (pane === "calendar") resetCalendarSheet();
   $("#sheet-title").textContent = TITLES[pane];
   $$(".sheet-body section").forEach((s) => s.classList.toggle("active", s.dataset.pane === pane));
   document.body.classList.add("sheet-open");

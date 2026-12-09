@@ -43,4 +43,62 @@ export async function applyWallpaper() {
     wall.classList.add("ready");
   };
   img.src = src;
+  measureBrightness(src);
+}
+
+// ---------- Adaptive shading ----------
+// Measures how bright the photo is where text sits, so each style can darken just those areas.
+// Values go to CSS as --lum-top, --lum-bottom, --lum-right and --lum-mid (0 = black, 1 = white).
+const REGIONS = {
+  top: [0, 0, 1, 0.16],          // header line, Glass date
+  bottom: [0, 0.55, 0.6, 1],     // Minimal clock + search
+  right: [0.72, 0.5, 1, 1],      // Minimal link list
+  mid: [0.25, 0.28, 0.75, 0.72], // Focus clock + search
+  left: [0, 0.05, 0.3, 0.35],    // Glass clock
+  cal: [0.78, 0.08, 1, 0.42],    // Minimal month calendar
+};
+
+async function readable(src) {
+  // data: URLs can be read directly; remote images are fetched (host permission / CORS) so the canvas isn't tainted.
+  if (src.startsWith("data:")) return src;
+  const res = await fetch(src);
+  if (!res.ok) throw new Error();
+  return URL.createObjectURL(await res.blob());
+}
+
+async function measureBrightness(src) {
+  const root = document.documentElement.style;
+  try {
+    const url = await readable(src);
+    const img = await new Promise((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = reject;
+      i.src = url;
+    });
+    const W = 64, H = 36;
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    const g = c.getContext("2d", { willReadFrequently: true });
+    // match background-size: cover
+    const s = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+    const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
+    g.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    const px = g.getImageData(0, 0, W, H).data;
+    if (url.startsWith("blob:")) URL.revokeObjectURL(url);
+
+    for (const [name, [x0, y0, x1, y1]] of Object.entries(REGIONS)) {
+      let sum = 0, n = 0;
+      for (let y = Math.floor(y0 * H); y < Math.ceil(y1 * H); y++) {
+        for (let x = Math.floor(x0 * W); x < Math.ceil(x1 * W); x++) {
+          const i = (y * W + x) * 4;
+          sum += (0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]) / 255;
+          n++;
+        }
+      }
+      root.setProperty(`--lum-${name}`, (sum / n).toFixed(3));
+    }
+  } catch {
+    // Can't read this image (e.g. a link without CORS): CSS falls back to a safe default.
+  }
 }
