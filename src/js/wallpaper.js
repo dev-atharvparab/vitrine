@@ -1,5 +1,5 @@
 // Wallpaper: Bing's photo of the day (cached per day), an image link, or an uploaded photo.
-import { store, state, $, esc } from "./core.js";
+import { store, state, saveSettings, $, esc } from "./core.js";
 
 async function bingPhoto() {
   const day = new Date().toDateString();
@@ -17,14 +17,68 @@ async function bingPhoto() {
   return photo;
 }
 
+// ---------- Uploaded photo ----------
+// Phone photos are often 5-15 MB. We shrink them to screen size once, store the result on its own
+// (not inside settings, which are saved on every slider move), and show it through a blob: URL.
+const MAX_SIDE = 2560;
+let blobUrl = "";
+
+export async function hasUploadedWallpaper() {
+  return !!(await store.get("wallUpload", "")) || !!state.S.wallData;
+}
+
+async function uploadedSrc() {
+  let data = await store.get("wallUpload", "");
+  if (!data && state.S.wallData) {
+    // migrate photos saved by earlier versions inside settings
+    data = state.S.wallData;
+    await store.set("wallUpload", data);
+    state.S.wallData = "";
+    saveSettings();
+  }
+  if (!data) return "";
+  if (blobUrl) URL.revokeObjectURL(blobUrl);
+  blobUrl = URL.createObjectURL(await (await fetch(data)).blob());
+  return blobUrl;
+}
+
+export async function setUploadedWallpaper(file) {
+  let bmp;
+  try {
+    bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+  } catch {
+    throw new Error(/heic|heif/i.test(file.type + file.name)
+      ? "HEIC photos aren't supported, use JPG or PNG"
+      : "Couldn't read that photo, try a JPG or PNG");
+  }
+  const s = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * s);
+  c.height = Math.round(bmp.height * s);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close();
+  const data = c.toDataURL("image/jpeg", 0.88);
+  try {
+    await store.set("wallUpload", data);
+  } catch {
+    throw new Error("Couldn't save that photo, try a smaller one");
+  }
+  state.S.wall = "upload";
+  saveSettings();
+  await applyWallpaper();
+}
+
+let generation = 0;
+
 export async function applyWallpaper() {
   const { S } = state;
+  const mine = ++generation; // a slower earlier call (e.g. Bing) must not overwrite a newer choice
   document.documentElement.style.setProperty("--dim", S.dim / 100);
 
   let src = "", credit = "", link = "";
   try {
     if (S.wall === "url" && S.wallUrl) src = S.wallUrl;
-    else if (S.wall === "upload" && S.wallData) src = S.wallData;
+    else if (S.wall === "upload") src = await uploadedSrc();
     else ({ url: src, credit, link } = await bingPhoto());
   } catch {
     // offline: keep the gradient fallback
@@ -35,10 +89,11 @@ export async function applyWallpaper() {
     ? link ? `<a href="${esc(link)}">${esc(credit)}</a>` : esc(credit)
     : "";
 
-  if (!src) return;
+  if (!src || mine !== generation) return;
   const wall = $("#wall");
   const img = new Image();
   img.onload = () => {
+    if (mine !== generation) return;
     wall.style.setProperty("--img", `url("${src}")`);
     wall.classList.add("ready");
   };
