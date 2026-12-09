@@ -29,7 +29,7 @@ Switch in **Settings → Style**, or press <kbd>Alt</kbd> + <kbd>S</kbd> anywher
 
 ## What it does
 
-- **Spotlight search.** Start typing anywhere. Your shortcuts show up first, then web searches. Prefix a query to pick the engine: `yt`, `gpt`, `cl`, `gh`.
+- **Quick search.** Start typing anywhere. Your shortcuts show up first, then web searches. Prefix a query to pick the engine: `yt`, `gpt`, `cl`, `gh`.
 - **Shortcuts.** High-resolution logos, cached locally so tabs open instantly. White logos get a dark tile automatically. Press and hold an icon to rearrange or remove it.
 - **Widgets.** Weather, calendar, reminders, notes and battery. Reminders can be ticked off from the widget itself.
 - **Wallpaper.** Bing's photo of the day, any image link, or a photo from your computer, with a dim slider.
@@ -58,7 +58,7 @@ Then follow steps 2–4 above, choosing the `src` folder.
 
 | Keys | Action |
 | --- | --- |
-| Any letter | Open Spotlight |
+| Any letter | Open quick search |
 | <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> | Choose a result · <kbd>Ctrl</kbd> + <kbd>Enter</kbd> opens it in a new tab |
 | <kbd>Alt</kbd> + <kbd>1</kbd>…<kbd>9</kbd> | Open shortcut 1–9 |
 | <kbd>Alt</kbd> + <kbd>T</kbd> | Reminders |

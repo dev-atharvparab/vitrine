@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 - Three styles: Glass, Minimal and Focus, switchable in Settings or with Alt+S.
-- Spotlight search with shortcut matches and engine prefixes (`yt`, `gpt`, `cl`, `gh`).
+- Quick search with shortcut matches and engine prefixes (`yt`, `gpt`, `cl`, `gh`).
 - Shortcuts with high-resolution logos, automatic dark tiles for white logos, and press-and-hold editing.
 - Widgets: weather (Open-Meteo), calendar, reminders, notes, battery.
 - Wallpaper from Bing's photo of the day, an image link, or an uploaded photo.
