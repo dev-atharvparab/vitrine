@@ -1,4 +1,4 @@
-// Packages src/ into dist/tabula-v<version>.zip, ready for "Load unpacked" or the Chrome Web Store.
+// Packages src/ into dist/vitrine-v<version>.zip, ready for "Load unpacked" or the Chrome Web Store.
 //   node scripts/build-zip.mjs
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs";
@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const src = fileURLToPath(new URL("../src", import.meta.url));
 const dist = fileURLToPath(new URL("../dist", import.meta.url));
 const { version } = JSON.parse(readFileSync(join(src, "manifest.json"), "utf8"));
-const out = join(dist, `tabula-v${version}.zip`);
+const out = join(dist, `vitrine-v${version}.zip`);
 
 mkdirSync(dist, { recursive: true });
 rmSync(out, { force: true });
@@ -21,4 +21,4 @@ if (process.platform === "win32") {
 } else {
   execFileSync("zip", ["-qr", out, "."], { cwd: src, stdio: "inherit" });
 }
-console.log(`dist/tabula-v${version}.zip`);
+console.log(`dist/vitrine-v${version}.zip`);

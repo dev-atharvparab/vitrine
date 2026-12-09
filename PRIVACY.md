@@ -2,7 +2,7 @@
 
 _Last updated: 9 December 2026_
 
-Tabula is a New Tab page extension. It does not collect, sell or share personal data, and it has no server of its own.
+Vitrine is a New Tab page extension. It does not collect, sell or share personal data, and it has no server of its own.
 
 ## Data stored on your device
 
@@ -17,7 +17,7 @@ Removing the extension deletes all of it.
 
 ## Network requests
 
-Tabula makes requests only to provide the features you see:
+Vitrine makes requests only to provide the features you see:
 
 | Request | When | What is sent |
 | --- | --- | --- |

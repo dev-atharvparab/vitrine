@@ -2,7 +2,7 @@
   <img src="src/icons/icon-128.png" width="88" alt="">
 </p>
 
-<h1 align="center">Tabula</h1>
+<h1 align="center">Vitrine</h1>
 
 <p align="center">
   A calm New Tab page for Chromium browsers, with three styles to choose from.<br>
@@ -16,7 +16,7 @@
   <a href="PRIVACY.md">Privacy</a>
 </p>
 
-![Tabula — Glass style](docs/screenshots/glass.png)
+![Vitrine — Glass style](docs/screenshots/glass.png)
 
 ## Three styles
 
@@ -33,7 +33,7 @@ Switch in **Settings → Style**, or press <kbd>Alt</kbd> + <kbd>S</kbd> anywher
 - **Shortcuts.** High-resolution logos, cached locally so tabs open instantly. White logos get a dark tile automatically. Press and hold an icon to rearrange or remove it.
 - **Widgets.** Weather, calendar, reminders, notes and battery. Reminders can be ticked off from the widget itself.
 - **Calendar.** A month view in every style: a widget in Glass, a compact month in Minimal, and the date in Focus. Each opens a full calendar you can page through.
-- **Readable on any photo.** Tabula measures how bright the wallpaper is behind each piece of text and shades only those areas, so text stays legible on snow, sky or night shots.
+- **Readable on any photo.** Vitrine measures how bright the wallpaper is behind each piece of text and shades only those areas, so text stays legible on snow, sky or night shots.
 - **Wallpaper.** Bing's photo of the day, any image link, or a photo from your computer, with a dim slider.
 - **Fits any screen.** Every layout is designed on a fixed canvas and scaled to the window, so it looks the same at 100%, 125% or 150% display scaling.
 
@@ -41,7 +41,7 @@ Switch in **Settings → Style**, or press <kbd>Alt</kbd> + <kbd>S</kbd> anywher
 
 ### From a release
 
-1. Download `tabula-vX.Y.Z.zip` from the [latest release](../../releases/latest) and unzip it somewhere permanent.
+1. Download `vitrine-vX.Y.Z.zip` from the [latest release](../../releases/latest) and unzip it somewhere permanent.
 2. Open `chrome://extensions` (or `brave://extensions`, `edge://extensions`).
 3. Turn on **Developer mode**, click **Load unpacked**, and choose the unzipped folder.
 4. Open a new tab and choose **Keep it** when the browser asks.
@@ -49,7 +49,7 @@ Switch in **Settings → Style**, or press <kbd>Alt</kbd> + <kbd>S</kbd> anywher
 ### From source
 
 ```sh
-git clone https://github.com/<you>/tabula.git
+git clone https://github.com/atharvparabsrm-collab/vitrine.git
 ```
 
 Then follow steps 2–4 above, choosing the `src` folder.
@@ -71,7 +71,7 @@ Then follow steps 2–4 above, choosing the `src` folder.
 
 ## Privacy
 
-Everything you enter (settings, shortcuts, reminders, notes, an uploaded wallpaper) stays in your browser's local extension storage. Tabula has no server and no analytics. It only contacts:
+Everything you enter (settings, shortcuts, reminders, notes, an uploaded wallpaper) stays in your browser's local extension storage. Vitrine has no server and no analytics. It only contacts:
 
 | Service | Why |
 | --- | --- |
@@ -89,7 +89,7 @@ No dependencies; only Node 18+ and a Chromium browser for the helper scripts.
 npm run dev          # http://localhost:5173 — add /__demo?style=minimal for sample data
 npm run icons        # render assets/icon.svg → src/icons/*.png
 npm run screenshots  # regenerate docs/screenshots with headless Chrome
-npm run zip          # package src/ → dist/tabula-vX.Y.Z.zip
+npm run zip          # package src/ → dist/vitrine-vX.Y.Z.zip
 ```
 
 Outside the extension the page falls back to `localStorage`, so the dev server behaves like the real thing apart from logo detection.

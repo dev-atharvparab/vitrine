@@ -95,4 +95,4 @@ createServer(async (req, res) => {
     res.writeHead(404);
     res.end("Not found");
   }
-}).listen(PORT, () => console.log(`Tabula dev server → http://localhost:${PORT}`));
+}).listen(PORT, () => console.log(`Vitrine dev server → http://localhost:${PORT}`));
