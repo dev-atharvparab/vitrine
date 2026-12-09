@@ -1,0 +1,17 @@
+{
+  "name": "tabula",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A calm New Tab page for Chromium browsers, with three styles.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "icons": "node scripts/build-icons.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
+    "zip": "node scripts/build-zip.mjs"
+  }
+}

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>New Tab</title>
+  <link rel="icon" href="icons/icon-48.png">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/glass.css">
+  <link rel="stylesheet" href="css/minimal.css">
+  <link rel="stylesheet" href="css/focus.css">
+  <link rel="stylesheet" href="css/overlays.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body data-style="glass">
+  <div id="wall"></div>
+
+  <!-- ===================== Glass ===================== -->
+  <main id="glass" class="screen">
+    <button id="done-btn" class="glass pill">Done</button>
+
+    <div class="stage">
+      <div class="left">
+        <div class="lock">
+          <div id="g-date"></div>
+          <div id="g-clock"></div>
+        </div>
+
+        <div class="widgets">
+          <div class="widget small weather" id="w-weather">
+            <div class="wx-top"><span id="wx-city">Weather</span><svg viewBox="0 0 10 10" class="loc"><path d="M9 1 1 4.6l3.6.8.8 3.6z" fill="currentColor"/></svg></div>
+            <div id="wx-temp"></div>
+            <div class="wx-bottom">
+              <div id="wx-icon"></div>
+              <div id="wx-desc"></div>
+              <div id="wx-hl"></div>
+            </div>
+          </div>
+
+          <div class="widget small calendar">
+            <div id="cal-day"></div>
+            <div id="cal-num"></div>
+            <div id="cal-sub">No events today</div>
+          </div>
+
+          <div class="widget medium glass reminders" id="w-tasks" data-sheet="tasks">
+            <div class="rm-head">
+              <div><div class="rm-count" id="rm-count">0</div><div class="rm-title">Reminders</div></div>
+              <button class="rm-add" data-sheet="tasks" aria-label="New reminder">+</button>
+            </div>
+            <ul id="rm-list"></ul>
+          </div>
+
+          <div class="widget small glass notes" id="w-notes" data-sheet="notes">
+            <div class="nt-head">Notes</div>
+            <div id="nt-title"></div>
+            <div id="nt-body"></div>
+          </div>
+
+          <div class="widget small glass battery" id="w-battery">
+            <svg viewBox="0 0 100 100" class="ring">
+              <circle cx="50" cy="50" r="42" class="ring-bg"/>
+              <circle cx="50" cy="50" r="42" class="ring-fg" id="bat-ring"/>
+            </svg>
+            <svg viewBox="0 0 24 16" class="bat-icon"><rect x="1" y="1" width="22" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M0 15h24" stroke="currentColor" stroke-width="1.6"/></svg>
+            <div id="bat-pct">--%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div class="bottom">
+      <button class="glass pill search-pill" data-spotlight>
+        <svg viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m10.5 10.5 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Search
+      </button>
+      <div class="dock glass" id="dock"></div>
+    </div>
+  </main>
+
+  <!-- ===================== Minimal ===================== -->
+  <main id="minimal" class="screen">
+    <header>
+      <div id="m-meta"></div>
+      <nav>
+        <button data-sheet="tasks">tasks<span id="m-tasks-count"></span> <kbd>alt t</kbd></button>
+        <button data-sheet="notes">notes <kbd>alt n</kbd></button>
+        <button data-sheet="settings">settings</button>
+      </nav>
+    </header>
+
+    <footer>
+      <div class="m-left">
+        <div id="m-clock"></div>
+        <button class="m-search" data-spotlight>
+          <span>search</span><em>google</em>
+        </button>
+        <div class="m-hint">type anywhere · prefix yt gpt cl gh</div>
+      </div>
+      <ol id="m-links"></ol>
+    </footer>
+
+    <div id="m-credit"></div>
+  </main>
+
+  <!-- ===================== Focus ===================== -->
+  <main id="focus" class="screen">
+    <div class="f-center">
+      <div id="f-clock"></div>
+      <div id="f-date"></div>
+      <button class="f-search" data-spotlight>
+        <svg viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m10.5 10.5 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span>Search or type a URL</span>
+      </button>
+    </div>
+    <button class="f-gear" data-sheet="settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm8.4 4.3-.1-1.8 2-1.6-2-3.4-2.4.9a8 8 0 0 0-1.6-.9L16 3.6h-4l-.4 2.5a8 8 0 0 0-1.6.9l-2.4-.9-2 3.4 2 1.6-.1.9.1.9-2 1.6 2 3.4 2.4-.9c.5.4 1 .7 1.6.9l.4 2.5h4l.4-2.5c.6-.2 1.1-.5 1.6-.9l2.4.9 2-3.4-2-1.6z"/></svg>
+    </button>
+  </main>
+
+  <!-- ===================== Spotlight ===================== -->
+  <div id="spotlight">
+    <div class="spot-box">
+      <div class="spot-field">
+        <svg viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m10.5 10.5 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input id="spot-q" placeholder="Search" autocomplete="off" spellcheck="false">
+        <span class="spot-hint">yt · gpt · cl · gh</span>
+      </div>
+      <div id="spot-results"></div>
+    </div>
+  </div>
+
+  <!-- ===================== Sheet ===================== -->
+  <div id="sheet-backdrop"></div>
+  <div id="sheet" role="dialog" aria-labelledby="sheet-title">
+    <div class="grabber"></div>
+    <div class="sheet-bar">
+      <span></span>
+      <h2 id="sheet-title"></h2>
+      <button id="sheet-done">Done</button>
+    </div>
+    <div class="sheet-body">
+      <section data-pane="tasks">
+        <div class="group">
+          <form id="task-form" class="row"><span class="circle add"></span><input id="task-input" placeholder="New Reminder"></form>
+          <ul id="task-list"></ul>
+        </div>
+        <button id="clear-done" class="link-btn">Clear Completed</button>
+      </section>
+
+      <section data-pane="notes">
+        <textarea id="notes" placeholder="Start typing…"></textarea>
+      </section>
+
+      <section data-pane="settings">
+        <div class="group-label">Style</div>
+        <div class="group">
+          <div class="row">
+            <div class="seg" id="s-style">
+              <button data-v="glass">Glass</button>
+              <button data-v="minimal">Minimal</button>
+              <button data-v="focus">Focus</button>
+            </div>
+          </div>
+        </div>
+        <p class="foot">Alt + S switches style from anywhere.</p>
+
+        <div class="group-label">Wallpaper</div>
+        <div class="group">
+          <div class="row">
+            <div class="seg" id="s-wall">
+              <button data-v="bing">Daily Photo</button>
+              <button data-v="url">Link</button>
+              <button data-v="upload">My Photo</button>
+            </div>
+          </div>
+          <div class="row" id="row-url"><input id="s-wall-url" placeholder="Paste an image link"></div>
+          <label class="row tappable" id="row-upload">Choose Photo…<span class="chev">›</span><input id="s-wall-file" type="file" accept="image/*" hidden></label>
+          <div class="row">Dim<input id="s-dim" type="range" min="0" max="60"></div>
+        </div>
+
+        <div class="group-label">Clock &amp; Weather</div>
+        <div class="group">
+          <label class="row">24-Hour Time<input type="checkbox" class="switch" id="s-24h"></label>
+          <div class="row">City<input id="s-city" class="right" placeholder="e.g. Pune"></div>
+        </div>
+
+        <div class="group-label">Shortcuts</div>
+        <div class="group">
+          <button class="row tappable" id="s-add">Add Website<span class="chev">›</span></button>
+          <button class="row tappable" id="s-edit">Rearrange Home Screen<span class="chev">›</span></button>
+        </div>
+        <p class="foot">Press and hold an icon to move or remove it. Alt + 1–9 opens your first nine shortcuts.</p>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===================== Add website ===================== -->
+  <div id="alert-backdrop">
+    <form id="alert">
+      <h3>Add Website</h3>
+      <p>It will appear in your shortcuts.</p>
+      <input id="a-name" placeholder="Name" required>
+      <input id="a-url" placeholder="Website, e.g. notion.so" required>
+      <div class="alert-btns">
+        <button type="button" id="a-cancel">Cancel</button>
+        <button type="submit" class="bold">Add</button>
+      </div>
+    </form>
+  </div>
+</body>
+</html>

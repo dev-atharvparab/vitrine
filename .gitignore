@@ -1,0 +1,7 @@
+dist/
+node_modules/
+assets/_render.html
+.DS_Store
+Thumbs.db
+*.log
+.claude/

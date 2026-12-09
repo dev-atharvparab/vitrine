@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Tabula",
+  "short_name": "Tabula",
+  "version": "1.0.0",
+  "description": "A calm, customizable New Tab page with three styles: Glass, Minimal and Focus.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "permissions": ["storage", "unlimitedStorage", "favicon"],
+  "host_permissions": [
+    "https://www.bing.com/*",
+    "https://*.gstatic.com/*",
+    "https://api.open-meteo.com/*",
+    "https://geocoding-api.open-meteo.com/*"
+  ]
+}

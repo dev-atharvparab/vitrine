@@ -1,0 +1,126 @@
+<p align="center">
+  <img src="src/icons/icon-128.png" width="88" alt="">
+</p>
+
+<h1 align="center">Tabula</h1>
+
+<p align="center">
+  A calm New Tab page for Chromium browsers, with three styles to choose from.<br>
+  No account, no tracking, no build step.
+</p>
+
+<p align="center">
+  <a href="../../releases/latest"><b>Download</b></a> ·
+  <a href="#install">Install</a> ·
+  <a href="#keyboard">Shortcuts</a> ·
+  <a href="PRIVACY.md">Privacy</a>
+</p>
+
+![Tabula — Glass style](docs/screenshots/glass.png)
+
+## Three styles
+
+Switch in **Settings → Style**, or press <kbd>Alt</kbd> + <kbd>S</kbd> anywhere.
+
+| Glass | Minimal | Focus |
+| --- | --- | --- |
+| ![Glass](docs/screenshots/glass.png) | ![Minimal](docs/screenshots/minimal.png) | ![Focus](docs/screenshots/focus.png) |
+| A home screen: clock, widgets, app icons and a dock. | Thin oversized clock on the photo, everything else in small monospace. | One clock, one search field. |
+
+## What it does
+
+- **Spotlight search.** Start typing anywhere. Your shortcuts show up first, then web searches. Prefix a query to pick the engine: `yt`, `gpt`, `cl`, `gh`.
+- **Shortcuts.** High-resolution logos, cached locally so tabs open instantly. White logos get a dark tile automatically. Press and hold an icon to rearrange or remove it.
+- **Widgets.** Weather, calendar, reminders, notes and battery. Reminders can be ticked off from the widget itself.
+- **Wallpaper.** Bing's photo of the day, any image link, or a photo from your computer, with a dim slider.
+- **Fits any screen.** Every layout is designed on a fixed canvas and scaled to the window, so it looks the same at 100%, 125% or 150% display scaling.
+
+## Install
+
+### From a release
+
+1. Download `tabula-vX.Y.Z.zip` from the [latest release](../../releases/latest) and unzip it somewhere permanent.
+2. Open `chrome://extensions` (or `brave://extensions`, `edge://extensions`).
+3. Turn on **Developer mode**, click **Load unpacked**, and choose the unzipped folder.
+4. Open a new tab and choose **Keep it** when the browser asks.
+
+### From source
+
+```sh
+git clone https://github.com/<you>/tabula.git
+```
+
+Then follow steps 2–4 above, choosing the `src` folder.
+
+> Chrome 138+ and Brave show a small footer on extension New Tab pages. Right-click it and choose **Hide footer on New Tab page**, or turn it off under **Customize Chrome / Customize Brave**.
+
+<h2 id="keyboard">Keyboard</h2>
+
+| Keys | Action |
+| --- | --- |
+| Any letter | Open Spotlight |
+| <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> | Choose a result · <kbd>Ctrl</kbd> + <kbd>Enter</kbd> opens it in a new tab |
+| <kbd>Alt</kbd> + <kbd>1</kbd>…<kbd>9</kbd> | Open shortcut 1–9 |
+| <kbd>Alt</kbd> + <kbd>T</kbd> | Reminders |
+| <kbd>Alt</kbd> + <kbd>N</kbd> | Notes |
+| <kbd>Alt</kbd> + <kbd>S</kbd> | Next style |
+| <kbd>Esc</kbd> | Close whatever is open |
+
+## Privacy
+
+Everything you enter (settings, shortcuts, reminders, notes, an uploaded wallpaper) stays in your browser's local extension storage. Tabula has no server and no analytics. It only contacts:
+
+| Service | Why |
+| --- | --- |
+| `bing.com` | Photo of the day, if that wallpaper is selected |
+| `gstatic.com` | Website logos for your shortcuts |
+| `open-meteo.com` | Weather for the city you enter |
+
+Details in [PRIVACY.md](PRIVACY.md).
+
+## Development
+
+No dependencies; only Node 18+ and a Chromium browser for the helper scripts.
+
+```sh
+npm run dev          # http://localhost:5173 — add /__demo?style=minimal for sample data
+npm run icons        # render assets/icon.svg → src/icons/*.png
+npm run screenshots  # regenerate docs/screenshots with headless Chrome
+npm run zip          # package src/ → dist/tabula-vX.Y.Z.zip
+```
+
+Outside the extension the page falls back to `localStorage`, so the dev server behaves like the real thing apart from logo detection.
+
+```
+src/
+  manifest.json
+  newtab.html        all three layouts + shared overlays
+  css/               base · glass · minimal · focus · overlays
+  js/
+    main.js          startup, fit-to-window, keyboard
+    core.js          state, storage, defaults
+    clock.js  weather.js  wallpaper.js  icons.js
+    apps.js          shortcuts, dock, wiggle edit mode
+    spotlight.js     search
+    sheets.js        reminders, notes, settings
+    widgets.js       widget rendering, battery
+scripts/             dev server, icon + screenshot rendering, zip
+```
+
+### Releasing
+
+Bump `version` in `src/manifest.json` and `package.json`, update `CHANGELOG.md`, then:
+
+```sh
+git tag v1.0.1 && git push --tags
+```
+
+GitHub Actions checks the tag matches the manifest and attaches the zip to a new release.
+
+## Credits
+
+Weather by [Open-Meteo](https://open-meteo.com). Daily photos by Bing. Screenshot wallpaper from [Unsplash](https://images.unsplash.com/photo-1506905925346-21bda4d32df4) (Unsplash License). Site logos are trademarks of their owners.
+
+## License
+
+[MIT](LICENSE)
