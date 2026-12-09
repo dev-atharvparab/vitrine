@@ -10,7 +10,7 @@
   --green: #30d158;
   --dim: .12;
   /* photo brightness where text sits, measured in wallpaper.js; defaults assume a bright photo */
-  --lum-top: .6; --lum-bottom: .6; --lum-right: .6; --lum-mid: .6; --lum-left: .6; --lum-cal: .6;
+  --lum-top: .6; --lum-bottom: .6; --lum-right: .6; --lum-mid: .6; --lum-left: .6; --lum-cal: .6; --lum-widgets: .6; --lum-dock: .6;
   --text-shadow: 0 1px 2px rgba(0,0,0,.35), 0 0 14px rgba(0,0,0,.25);
   --cw: 100vw;
   --ch: 100vh;
@@ -38,15 +38,34 @@ a { color: inherit; }
 #wall::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, var(--dim)); transition: background .4s; }
 body.spot #wall, body.sheet-open #wall { filter: blur(32px) brightness(.7); transform: scale(1.08); }
 
-/* ---------- Materials ---------- */
-.glass {
-  background: rgba(150, 150, 160, .22);
-  backdrop-filter: blur(36px) saturate(115%) brightness(.92);
-  -webkit-backdrop-filter: blur(36px) saturate(115%) brightness(.92);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .32),
-    inset 0 0 0 .5px rgba(255, 255, 255, .16),
-    0 10px 30px rgba(0, 0, 0, .18);
+/* ---------- Materials ----------
+   Clear glass: almost no tint, strong blur with boosted colour, a light-catching rim
+   (brighter at the top, fading down the sides) and a faint inner glow. */
+:root {
+  --glass-tint: rgba(255, 255, 255, .07);
+  --glass-filter: blur(22px) saturate(185%) brightness(1.04);
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .45),
+    inset 0 -1px 0 rgba(255, 255, 255, .06),
+    inset 0 0 24px rgba(255, 255, 255, .05),
+    0 12px 36px rgba(0, 0, 0, .18);
+}
+.glass, .spot-field, .spot-group, #sheet, #alert {
+  position: relative; isolation: isolate;
+  background:
+    linear-gradient(155deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,.03) 42%, rgba(255,255,255,0) 60%, rgba(255,255,255,.05) 100%),
+    var(--glass-tint);
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-shadow);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .28);
+}
+/* the rim: a 1px gradient border drawn with a mask */
+.glass::after, .spot-field::after, .spot-group::after, #sheet::after, #alert::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 3;
+  background: linear-gradient(170deg, rgba(255,255,255,.6), rgba(255,255,255,.12) 30%, rgba(255,255,255,.04) 60%, rgba(255,255,255,.22));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
 }
 .pill { border-radius: 999px; }
 

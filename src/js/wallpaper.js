@@ -111,6 +111,8 @@ const REGIONS = {
   mid: [0.25, 0.28, 0.75, 0.72], // Focus clock + search
   left: [0, 0.05, 0.3, 0.35],    // Glass clock
   cal: [0.78, 0.08, 1, 0.42],    // Minimal month calendar
+  widgets: [0, 0.2, 0.3, 1],     // Glass widget column
+  dock: [0.3, 0.78, 0.7, 1],     // Glass dock + search pill
 };
 
 async function readable(src) {

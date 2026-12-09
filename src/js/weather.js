@@ -69,7 +69,7 @@ function render() {
   const box = $("#w-weather");
   const w = state.weather;
   if (!w || w.error) {
-    box.className = "widget small weather empty";
+    box.className = "widget small glass weather empty";
     $("#wx-city").textContent = "Weather";
     $("#wx-temp").textContent = w?.error ? "Couldn't load the forecast" : "Add your city to see the forecast";
     $("#wx-icon").innerHTML = SVG.sun;
@@ -77,7 +77,7 @@ function render() {
     $("#wx-hl").textContent = "";
   } else {
     const [icon, mood, label] = describe(w.code, w.day);
-    box.className = `widget small weather ${mood}`;
+    box.className = `widget small glass weather ${mood}`;
     $("#wx-city").textContent = w.place;
     $("#wx-temp").textContent = `${w.temp}°`;
     $("#wx-icon").innerHTML = SVG[icon];
