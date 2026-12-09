@@ -4,12 +4,14 @@ import { store, state, saveSettings, $, esc } from "./core.js";
 async function bingPhoto() {
   const day = new Date().toDateString();
   const cached = await store.get("bing", null);
-  if (cached?.day === day) return cached;
+  // 1080p is sharp on most screens and needs ~8 MB of RAM instead of ~33 MB for 4K.
+  // Links cached by older versions point at the 4K file, so those are fetched again.
+  if (cached?.day === day && !cached.url.includes("_UHD")) return cached;
   const res = await fetch("https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1");
   const img = (await res.json()).images[0];
   const photo = {
     day,
-    url: `https://www.bing.com${img.urlbase}_UHD.jpg`,
+    url: `https://www.bing.com${img.urlbase}_1920x1080.jpg`,
     credit: img.copyright || "",
     link: img.copyrightlink || "",
   };
