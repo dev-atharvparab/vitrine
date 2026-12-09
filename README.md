@@ -49,7 +49,7 @@ Switch in **Settings → Style**, or press <kbd>Alt</kbd> + <kbd>S</kbd> anywher
 ### From source
 
 ```sh
-git clone https://github.com/atharvparabsrm-collab/vitrine.git
+git clone https://github.com/dev-atharvparab/vitrine.git
 ```
 
 Then follow steps 2–4 above, choosing the `src` folder.
