@@ -33,7 +33,8 @@ export const DEFAULTS = {
   wallUrl: "",
   wallData: "",
   dim: 12,
-  glass: 80, // how much of the photo shows through the glass, 0-100
+  glass: 92, // how much of the photo shows through the glass, 0-100
+  glassV: 2, // bumped when the default clarity changes
 };
 
 /** The first DOCK entries sit in the Glass dock; the rest fill the home screen. */
@@ -74,7 +75,7 @@ export const state = {
 export function applyGlass() {
   const k = (100 - state.S.glass) / 100; // 0..1, how "frosted"
   const root = document.documentElement.style;
-  root.setProperty("--glass-blur", `${Math.round(1 + k * 32)}px`); // 80% clear → 7px
+  root.setProperty("--glass-blur", `${Math.round(1 + k * 32)}px`); // 92% clear → 4px
   root.setProperty("--glass-k", k.toFixed(2));
 }
 

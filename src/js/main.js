@@ -55,9 +55,12 @@ async function init() {
   fit();
   addEventListener("resize", fit);
 
-  state.S = { ...DEFAULTS, ...(await store.get("settings", {})) };
+  const saved = await store.get("settings", {});
+  state.S = { ...DEFAULTS, ...saved };
   state.apps = await store.get("apps", DEFAULT_APPS);
 
+  // settings saved before the clearer default still hold the old 80
+  if (saved.glassV !== DEFAULTS.glassV) { state.S.glass = DEFAULTS.glass; state.S.glassV = DEFAULTS.glassV; }
   applyStyle();
   applyGlass();
   applyWallpaper();

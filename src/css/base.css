@@ -44,7 +44,7 @@ body.spot #wall, body.sheet-open #wall { filter: blur(32px) brightness(.7); tran
 :root {
   --glass-blur: 8px;  /* set from Settings → Glass */
   --glass-k: .2;       /* 0 = clear, 1 = frosted */
-  --glass-tint: rgba(255, 255, 255, calc(.02 + var(--glass-k) * .12));
+  --glass-tint: rgba(255, 255, 255, calc(.01 + var(--glass-k) * .12));
   --glass-filter: blur(var(--glass-blur)) saturate(150%) brightness(1.03);
   --glass-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .45),

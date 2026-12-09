@@ -13,4 +13,4 @@ All notable changes to this project are documented here. The format follows [Kee
 - Fit-to-window scaling for any display scaling.
 - Month calendar in every style (Alt+C), with month navigation.
 - Adaptive shading: text areas darken according to the wallpaper's brightness.
-- Glass clarity slider in Settings (default 80% clear).
+- Glass clarity slider in Settings (default 92% clear).
