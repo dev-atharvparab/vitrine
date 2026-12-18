@@ -1,5 +1,5 @@
 // Glass widgets that mirror stored data: Reminders, Notes and Battery.
-import { store, $ } from "./core.js";
+import { store, state, $, $$ } from "./core.js";
 
 export async function renderWidgets() {
   const tasks = await store.get("tasks", []);
@@ -31,11 +31,31 @@ export async function renderWidgets() {
   $("#m-tasks-count").textContent = count;
 }
 
+// ---- Which widgets show (Glass) ----
+// The column has room for 6 small slots (3 rows of 2); Reminders is medium and takes 2.
+export const WIDGETS = [
+  ["weather", "Weather"], ["calendar", "Calendar"], ["tasks", "Reminders"], ["notes", "Notes"],
+  ["battery", "Battery"], ["timer", "Timer"], ["world", "World Clock"],
+];
+export const SLOTS = 6;
+// Brave always reports a full, charging battery to resist fingerprinting, so the reading there
+// is meaningless: the widget is treated as unavailable, like in browsers without the API.
+export const batteryOk = () => !!navigator.getBattery && !navigator.brave;
+const size = (w) => (w === "tasks" ? 2 : w === "battery" && !batteryOk() ? 0 : 1);
+
+export const slotsUsed = (list = state.S.widgets) => list.reduce((n, w) => n + size(w), 0);
+
+export function applyWidgets() {
+  const on = new Set(state.S.widgets);
+  $$("#glass .widgets [data-w]").forEach((el) => {
+    const w = el.dataset.w;
+    el.classList.toggle("hide", !on.has(w) || (w === "battery" && !batteryOk()));
+  });
+}
+
 export async function initBattery() {
   const widget = $("#w-battery");
-  // Brave always reports a full, charging battery to resist fingerprinting,
-  // so the reading there is meaningless: hide the widget as if unsupported.
-  if (!navigator.getBattery || navigator.brave) return widget.classList.add("hide");
+  if (!batteryOk()) return widget.classList.add("hide");
   const b = await navigator.getBattery();
   const draw = () => {
     const pct = Math.round(b.level * 100);

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Vitrine",
   "short_name": "Vitrine",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A calm, customizable New Tab page with three styles: Glass, Minimal and Focus.",
   "icons": {
     "16": "icons/icon-16.png",

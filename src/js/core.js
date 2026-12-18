@@ -35,6 +35,12 @@ export const DEFAULTS = {
   dim: 12,
   glass: 92, // how much of the photo shows through the glass, 0-100
   glassV: 2, // bumped when the default clarity changes
+  engine: "g", // default search engine, a key of ENGINES
+  widgets: ["weather", "calendar", "tasks", "notes", "battery"], // Glass widgets that are switched on
+  clocks: [], // world clocks: [{ name, tz }]
+  focusMin: 25, // Pomodoro lengths, in minutes
+  breakMin: 5,
+  updates: true, // check GitHub once a day for a newer release
 };
 
 /** The first DOCK entries sit in the Glass dock; the rest fill the home screen. */
@@ -55,14 +61,31 @@ export const DEFAULT_APPS = [
   ["Notion", "https://www.notion.so"],
 ];
 
-/** Search engines. Typing "<prefix> <query>" searches that engine. */
+/**
+ * Search engines. Typing "<prefix> <query>" searches that engine.
+ * Prefixes are never ordinary words, so "a cat" or "my notes" still go to the default engine.
+ */
 export const ENGINES = {
   g: ["Google", "https://www.google.com/search?q=", "https://www.google.com"],
+  ddg: ["DuckDuckGo", "https://duckduckgo.com/?q=", "https://duckduckgo.com"],
+  bing: ["Bing", "https://www.bing.com/search?q=", "https://www.bing.com"],
+  br: ["Brave Search", "https://search.brave.com/search?q=", "https://search.brave.com"],
   yt: ["YouTube", "https://www.youtube.com/results?search_query=", "https://www.youtube.com"],
   gpt: ["ChatGPT", "https://chatgpt.com/?q=", "https://chatgpt.com"],
   cl: ["Claude", "https://claude.ai/new?q=", "https://claude.ai"],
+  pp: ["Perplexity", "https://www.perplexity.ai/search?q=", "https://www.perplexity.ai"],
+  wiki: ["Wikipedia", "https://en.wikipedia.org/w/index.php?search=", "https://en.wikipedia.org"],
+  maps: ["Google Maps", "https://www.google.com/maps/search/", "https://maps.google.com"],
   gh: ["GitHub", "https://github.com/search?q=", "https://github.com"],
+  rd: ["Reddit", "https://www.reddit.com/search/?q=", "https://www.reddit.com"],
+  amz: ["Amazon", "https://www.amazon.com/s?k=", "https://www.amazon.com"],
 };
+
+/** Engines offered below the default one when no prefix is typed. */
+export const QUICK_ENGINES = ["gpt", "cl", "yt", "pp"];
+
+/** The default engine's key, falling back to Google if a saved key no longer exists. */
+export const defaultEngine = () => (ENGINES[state.S.engine] ? state.S.engine : "g");
 
 export const state = {
   S: { ...DEFAULTS },

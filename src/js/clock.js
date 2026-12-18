@@ -1,6 +1,7 @@
 // Clocks and dates for all three styles.
-import { state, $ } from "./core.js";
+import { state, $, esc } from "./core.js";
 import { weatherLine } from "./weather.js";
+import { renderWorld, worldLine } from "./worldclock.js";
 
 function parts(d = new Date()) {
   let h = d.getHours();
@@ -14,7 +15,8 @@ export function renderMeta() {
   const d = new Date();
   const date = d.toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short" }).replace(",", "");
   const wx = weatherLine();
-  $("#m-meta").innerHTML = `<b>${date}</b>${wx ? `<i>/</i>${wx}` : ""}`;
+  const world = worldLine(d);
+  $("#m-meta").innerHTML = `<b>${date}</b>${wx ? `<i>/</i>${wx}` : ""}${world ? `<i>/</i>${esc(world)}` : ""}`;
 }
 
 export function tick() {
@@ -27,6 +29,7 @@ export function tick() {
   $("#g-date").textContent = longDate;
   $("#cal-day").textContent = d.toLocaleDateString("en-GB", { weekday: "long" });
   $("#cal-num").textContent = d.getDate();
+  if (state.S.widgets.includes("world")) renderWorld(d);
 
   // Minimal
   $("#m-clock").innerHTML = `${time}${ampm ? `<span class="ampm">${ampm}</span>` : ""}`;

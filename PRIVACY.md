@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: 9 December 2026_
+_Last updated: 18 December 2026_
 
 Vitrine is a New Tab page extension. It does not collect, sell or share personal data, and it has no server of its own.
 
@@ -8,12 +8,12 @@ Vitrine is a New Tab page extension. It does not collect, sell or share personal
 
 The following is saved with `chrome.storage.local`, which stays in your browser profile:
 
-- Settings (style, clock format, city, wallpaper choice, dim level)
-- Your shortcuts and their cached logos
-- Reminders and notes
+- Settings (style, clock format, city, world clock cities, search engine, widgets, wallpaper choice, dim level)
+- Your shortcuts, their cached logos and any icons you chose
+- Reminders, notes and the timer's state
 - A wallpaper image, if you upload one
 
-Removing the extension deletes all of it.
+Removing the extension deletes all of it. **Export Backup** saves a copy as a file on your computer; Vitrine never uploads it anywhere.
 
 ## Network requests
 
@@ -24,6 +24,9 @@ Vitrine makes requests only to provide the features you see:
 | `www.bing.com` | Wallpaper is set to *Daily Photo* (once a day) | Nothing beyond a normal web request |
 | `t1.gstatic.com` (Google favicon service) | The first time a shortcut's logo is shown | The shortcut's web address |
 | `geocoding-api.open-meteo.com`, `api.open-meteo.com` | A city is set (at most every 30 minutes) | The city name, then its coordinates |
+| `geocoding-api.open-meteo.com` | You add a world clock city (once) | The city name, to find its time zone |
+| `api.github.com` | *Tell Me About Updates* is on (at most once a day) | Nothing beyond a normal web request |
+| An icon link you enter | A shortcut uses an icon link you chose | Nothing beyond a normal web request |
 
 Searches are performed by opening the search engine you choose, exactly as if you had typed into its page.
 

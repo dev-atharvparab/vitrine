@@ -1,6 +1,7 @@
 // Sheets: Reminders, Notes and Settings.
-import { store, state, saveSettings, applyStyle, $, $$, applyGlass } from "./core.js";
-import { renderWidgets } from "./widgets.js";
+import { store, state, saveSettings, applyStyle, $, $$, esc, applyGlass, ENGINES, DEFAULTS, defaultEngine } from "./core.js";
+import { renderWidgets, applyWidgets, WIDGETS, SLOTS, slotsUsed, batteryOk } from "./widgets.js";
+import { addClock, removeClock, renderWorld, MAX_CLOCKS } from "./worldclock.js";
 import { applyWallpaper, setUploadedWallpaper, hasUploadedWallpaper } from "./wallpaper.js";
 import { loadWeather } from "./weather.js";
 import { tick } from "./clock.js";
@@ -8,7 +9,7 @@ import { setEditing, openAddDialog } from "./apps.js";
 import { closeSpotlight } from "./spotlight.js";
 import { resetCalendarSheet } from "./calendar.js";
 
-const TITLES = { tasks: "Reminders", notes: "Notes", calendar: "Calendar", settings: "Settings" };
+const TITLES = { tasks: "Reminders", notes: "Notes", calendar: "Calendar", timer: "Timer", settings: "Settings" };
 
 export const sheetOpen = () => document.body.classList.contains("sheet-open");
 
@@ -140,6 +141,12 @@ function initSettings() {
   $("#s-24h").checked = S.h24;
   $("#s-24h").onchange = (e) => { S.h24 = e.target.checked; saveSettings(); tick(); };
 
+  initClockSettings();
+  initEngineSettings();
+  initWidgetSettings();
+  initBackupSettings();
+  initAbout();
+
   $("#s-city").value = S.city;
   $("#s-city").onchange = (e) => { S.city = e.target.value.trim(); saveSettings(); loadWeather({ force: true }); };
 
@@ -149,6 +156,125 @@ function initSettings() {
     setTimeout(() => setEditing(true), 300);
   };
   $("#s-add").onclick = () => { closeSheet(); setTimeout(openAddDialog, 300); };
+}
+
+// ---- World clocks ----
+function initClockSettings() {
+  const list = $("#s-clocks"), msg = $("#s-clock-msg"), input = $("#s-clock-city");
+  const draw = () => {
+    list.innerHTML = state.S.clocks
+      .map(({ name, tz }, i) => `<li class="row">${esc(name)}<span class="right-text">${esc(tz.replace(/_/g, " "))}<button class="del-x" data-i="${i}" aria-label="Remove ${esc(name)}">×</button></span></li>`)
+      .join("");
+    $$("button", list).forEach((b) => (b.onclick = () => { removeClock(+b.dataset.i); draw(); tick(); }));
+    input.disabled = state.S.clocks.length >= MAX_CLOCKS;
+    input.placeholder = input.disabled ? `Up to ${MAX_CLOCKS} cities` : "Add a city, e.g. Tokyo";
+  };
+  $("#s-clock-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (!q) return;
+    msg.textContent = "Looking up…";
+    try {
+      await addClock(q);
+      input.value = "";
+      msg.textContent = "";
+      // so the new city shows somewhere straight away
+      if (!state.S.widgets.includes("world")) {
+        if (slotsUsed([...state.S.widgets, "world"]) <= SLOTS) {
+          state.S.widgets = [...state.S.widgets, "world"];
+          saveSettings();
+          applyWidgets();
+          syncers.forEach((s) => s());
+        } else {
+          msg.textContent = "Added. Turn on World Clock under Widgets to see it in Glass.";
+        }
+      }
+      draw();
+      tick();
+    } catch (err) {
+      msg.textContent = err.message;
+    }
+  });
+  draw();
+}
+
+// ---- Default search engine ----
+function initEngineSettings() {
+  const sel = $("#s-engine");
+  sel.innerHTML = Object.entries(ENGINES).map(([k, [name]]) => `<option value="${k}">${esc(name)}</option>`).join("");
+  const sync = () => {
+    const k = defaultEngine();
+    sel.value = k;
+    $("#m-engine").textContent = ENGINES[k][0].toLowerCase();
+    const prefixes = Object.keys(ENGINES).filter((p) => p !== k).join(" · ");
+    $("#s-engine-foot").textContent = `Type a prefix and a space to use another engine: ${prefixes}.`;
+  };
+  sel.onchange = () => { state.S.engine = sel.value; saveSettings(); sync(); };
+  syncers.push(sync);
+  sync();
+}
+
+// ---- Widgets ----
+function initWidgetSettings() {
+  const box = $("#s-widgets"), foot = $("#s-widgets-foot");
+  const note = foot.textContent;
+  box.innerHTML = WIDGETS
+    .filter(([w]) => w !== "battery" || batteryOk())
+    .map(([w, label]) => `<label class="row">${label}<input type="checkbox" class="switch" data-w="${w}"></label>`)
+    .join("");
+  const sync = () => $$("input", box).forEach((c) => (c.checked = state.S.widgets.includes(c.dataset.w)));
+  $$("input", box).forEach((c) => (c.onchange = () => {
+    const w = c.dataset.w;
+    const next = c.checked ? [...state.S.widgets, w] : state.S.widgets.filter((x) => x !== w);
+    if (slotsUsed(next) > SLOTS) {
+      c.checked = false;
+      foot.textContent = "No room for that one. Turn another widget off first.";
+      foot.classList.add("warn");
+      return;
+    }
+    foot.textContent = note;
+    foot.classList.remove("warn");
+    state.S.widgets = next;
+    saveSettings();
+    applyWidgets();
+    if (w === "world") renderWorld();
+  }));
+  syncers.push(sync);
+  sync();
+}
+
+// ---- Backup (the code loads only when used) ----
+function initBackupSettings() {
+  const foot = $("#s-backup-foot");
+  $("#s-export").onclick = async () => {
+    const { exportBackup } = await import("./backup.js");
+    await exportBackup();
+  };
+  $("#s-import").onchange = async (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!confirm("Replace your current settings, shortcuts, reminders and notes with this backup?")) return;
+    try {
+      const { importBackup } = await import("./backup.js");
+      await importBackup(file, DEFAULTS);
+      location.reload();
+    } catch (err) {
+      foot.textContent = err.message;
+      foot.classList.add("warn");
+    }
+  };
+}
+
+// ---- About ----
+async function initAbout() {
+  $("#s-updates").checked = state.S.updates;
+  $("#s-updates").onchange = (e) => { state.S.updates = e.target.checked; saveSettings(); };
+  try {
+    const version = globalThis.chrome?.runtime?.getManifest?.().version
+      ?? (await fetch("manifest.json").then((r) => r.json())).version;
+    $("#s-version").textContent = version;
+  } catch {}
 }
 
 export function initSheets() {

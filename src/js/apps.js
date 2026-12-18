@@ -1,18 +1,19 @@
 // Shortcuts: the Glass home screen + dock (with wiggle edit mode) and the Minimal link list.
-import { state, saveApps, $, $$, esc, DOCK, normalizeUrl } from "./core.js";
-import { tile, hydrateIcons } from "./icons.js";
+// Each shortcut is [name, url] or [name, url, icon], where icon is a custom image the user chose.
+import { state, saveApps, $, $$, esc, DOCK, normalizeUrl, looksLikeUrl } from "./core.js";
+import { tile, hydrateIcons, iconFromFile } from "./icons.js";
 
 const GEAR = `<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm8.4 4.3-.1-1.8 2-1.6-2-3.4-2.4.9a8 8 0 0 0-1.6-.9L16 3.6h-4l-.4 2.5a8 8 0 0 0-1.6.9l-2.4-.9-2 3.4 2 1.6-.1.9.1.9-2 1.6 2 3.4 2.4-.9c.5.4 1 .7 1.6.9l.4 2.5h4l.4-2.5c.6-.2 1.1-.5 1.6-.9l2.4.9 2-3.4-2-1.6z"/></svg>`;
 
 let openSettings = () => {};
 export function onOpenSettings(fn) { openSettings = fn; }
 
-function appEl([name, url], i) {
+function appEl([name, url, icon], i) {
   const a = document.createElement("a");
   a.className = "app";
   a.href = url;
   a.dataset.i = i;
-  a.innerHTML = `<button class="minus" aria-label="Remove ${esc(name)}">−</button>${tile(name, url)}<span class="label">${esc(name)}</span>`;
+  a.innerHTML = `<button class="minus" aria-label="Remove ${esc(name)}">−</button>${tile(name, url, "tile", icon)}<span class="label">${esc(name)}</span>`;
   return a;
 }
 
@@ -31,9 +32,10 @@ export function renderApps() {
 
   list.innerHTML = state.apps
     .map(([name, url], i) =>
-      `<li><a href="${esc(url)}"><span class="n">${i < 9 ? i + 1 : "·"}</span>${esc(name.toLowerCase())}</a><button data-i="${i}" aria-label="Remove">×</button></li>`)
+      `<li><a href="${esc(url)}"><span class="n">${i < 9 ? i + 1 : "·"}</span>${esc(name.toLowerCase())}</a><button class="ed" data-i="${i}" aria-label="Edit ${esc(name)}" title="Edit">✎</button><button class="rm" data-i="${i}" aria-label="Remove ${esc(name)}" title="Remove">×</button></li>`)
     .join("");
-  $$("button", list).forEach((b) => (b.onclick = () => removeApp(+b.dataset.i)));
+  $$("button.rm", list).forEach((b) => (b.onclick = () => removeApp(+b.dataset.i)));
+  $$("button.ed", list).forEach((b) => (b.onclick = () => openAppDialog(+b.dataset.i)));
 
   hydrateIcons();
   wireGlassApps();
@@ -72,6 +74,7 @@ function wireGlassApps() {
         setTimeout(() => removeApp(+el.dataset.i), 220);
         return;
       }
+      if (state.editing && !longPressed) { e.preventDefault(); return openAppDialog(+el.dataset.i); }
       if (state.editing || longPressed) e.preventDefault();
     });
 
@@ -93,24 +96,78 @@ export function setEditing(on) {
   $$("#glass .app:not(.sys)").forEach((el) => (el.draggable = on));
 }
 
-// ---- "Add Website" alert ----
-export function openAddDialog() {
-  $("#a-name").value = "";
-  $("#a-url").value = "";
+// ---- "Add Website" / "Edit Website" alert ----
+let editing = -1; // index being edited, -1 when adding
+let icon = "";    // custom icon chosen in the dialog ("" = the site's own logo)
+
+function showPreview() {
+  const name = $("#a-name").value.trim() || "?";
+  const url = normalizeUrl($("#a-url").value.trim() || "example.com");
+  $("#a-preview").innerHTML = tile(name, url, "tile", icon);
+  hydrateIcons($("#a-preview"));
+  $("#a-icon-reset").classList.toggle("hide", !icon);
+}
+
+/** Opens the dialog to add a shortcut, or to edit shortcut `i`. */
+export function openAppDialog(i = -1) {
+  editing = i;
+  const [name = "", url = "", ic = ""] = state.apps[i] || [];
+  icon = ic;
+  $("#a-title").textContent = i < 0 ? "Add Website" : "Edit Website";
+  $("#a-text").textContent = i < 0 ? "It will appear in your shortcuts." : "Change its name, link or icon.";
+  $("#a-submit").textContent = i < 0 ? "Add" : "Save";
+  $("#a-name").value = name;
+  $("#a-url").value = url;
+  $("#a-icon").value = ic.startsWith("http") ? ic : "";
+  $("#a-err").textContent = "";
+  showPreview();
   $("#alert-backdrop").classList.add("show");
   setTimeout(() => $("#a-name").focus(), 50);
 }
-export function closeAddDialog() { $("#alert-backdrop").classList.remove("show"); }
+export const openAddDialog = () => openAppDialog(-1);
+export function closeAddDialog() {
+  $("#alert-backdrop").classList.remove("show");
+  $("#a-preview").innerHTML = ""; // let go of a large preview image
+}
 export const addDialogOpen = () => $("#alert-backdrop").classList.contains("show");
 
 export function initApps() {
   $("#a-cancel").onclick = closeAddDialog;
+  $("#a-name").addEventListener("input", showPreview);
+  $("#a-url").addEventListener("change", showPreview);
+  $("#a-icon").addEventListener("change", (e) => {
+    const v = e.target.value.trim();
+    $("#a-err").textContent = v && !/^https?:\/\//i.test(v) ? "The icon link should start with https://" : "";
+    icon = /^https?:\/\//i.test(v) ? v : "";
+    showPreview();
+  });
+  $("#a-icon-file").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      icon = await iconFromFile(file);
+      $("#a-icon").value = "";
+      $("#a-err").textContent = "";
+    } catch (err) {
+      $("#a-err").textContent = err.message;
+    }
+    showPreview();
+  });
+  $("#a-icon-reset").onclick = () => { icon = ""; $("#a-icon").value = ""; showPreview(); };
+
   $("#alert").addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = $("#a-name").value.trim();
-    const url = $("#a-url").value.trim();
-    if (!name || !url) return;
-    state.apps.push([name, normalizeUrl(url)]);
+    const raw = $("#a-url").value.trim();
+    if (!name || !raw) return;
+    if (!looksLikeUrl(raw) && !/^https?:\/\/\S+$/i.test(raw)) {
+      $("#a-err").textContent = "That doesn't look like a web address";
+      return;
+    }
+    const app = icon ? [name, normalizeUrl(raw), icon] : [name, normalizeUrl(raw)];
+    if (editing >= 0 && state.apps[editing]) state.apps[editing] = app;
+    else state.apps.push(app);
     await saveApps();
     closeAddDialog();
     renderApps();

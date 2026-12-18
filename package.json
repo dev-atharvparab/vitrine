@@ -1,6 +1,6 @@
 {
   "name": "vitrine",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "A calm New Tab page for Chromium browsers, with three styles.",
   "type": "module",

@@ -90,12 +90,29 @@ function hue(s) {
   return h;
 }
 
-/** Markup for an icon tile; call hydrateIcons() after inserting it. */
-export function tile(name, url, cls = "tile") {
-  return `<div class="${cls}" style="--h:${hue(name)}" data-letter="${esc(name[0]?.toUpperCase() || "?")}"><img data-u="${esc(url)}" alt="" draggable="false"></div>`;
+/**
+ * Markup for an icon tile; call hydrateIcons() after inserting it.
+ * `custom` is an icon the user chose (an image link or a small data: image). It fills the
+ * whole tile, like an app icon, and bypasses the logo cache, which is keyed by site.
+ */
+export function tile(name, url, cls = "tile", custom = "") {
+  const letter = esc(name[0]?.toUpperCase() || "?");
+  if (custom) return `<div class="${cls} custom" style="--h:${hue(name)}" data-letter="${letter}"><img data-c="${esc(custom)}" alt="" draggable="false"></div>`;
+  return `<div class="${cls}" style="--h:${hue(name)}" data-letter="${letter}"><img data-u="${esc(url)}" alt="" draggable="false"></div>`;
+}
+
+function lettered(box) {
+  box.classList.add("lettered");
+  box.classList.remove("custom");
+  box.textContent = box.dataset.letter;
 }
 
 export function hydrateIcons(root = document) {
+  $$("img[data-c]:not([data-done])", root).forEach((img) => {
+    img.dataset.done = "1";
+    img.onerror = () => lettered(img.parentElement);
+    img.src = img.dataset.c;
+  });
   $$("img[data-u]:not([data-done])", root).forEach(async (img) => {
     img.dataset.done = "1";
     const box = img.parentElement;
@@ -105,7 +122,22 @@ export function hydrateIcons(root = document) {
       box.classList.toggle("dark", icon.dark);
       return;
     }
-    box.classList.add("lettered");
-    box.textContent = box.dataset.letter;
+    lettered(box);
   });
+}
+
+/** Shrinks a picked image to a 128px square (cropped to fill) so it costs a few KB, not megabytes. */
+export async function iconFromFile(file) {
+  let bmp;
+  try {
+    bmp = await createImageBitmap(file);
+  } catch {
+    throw new Error("Couldn't read that image, try a PNG or JPG");
+  }
+  const S = 128, c = document.createElement("canvas");
+  c.width = c.height = S;
+  const side = Math.min(bmp.width, bmp.height);
+  c.getContext("2d").drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, S, S);
+  bmp.close();
+  return c.toDataURL("image/webp", 0.9);
 }

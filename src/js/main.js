@@ -6,8 +6,9 @@ import { startClock, tick } from "./clock.js";
 import { renderApps, initApps, setEditing, onOpenSettings, addDialogOpen, closeAddDialog } from "./apps.js";
 import { initSpotlight, openSpotlight, closeSpotlight, spotlightOpen } from "./spotlight.js";
 import { initSheets, openSheet, closeSheet, sheetOpen } from "./sheets.js";
-import { renderWidgets, initBattery } from "./widgets.js";
+import { renderWidgets, initBattery, applyWidgets } from "./widgets.js";
 import { initCalendar } from "./calendar.js";
+import { initTimer } from "./timer.js";
 
 /**
  * Every layout is designed on an 860px-tall canvas and zoomed to fit the window,
@@ -34,6 +35,7 @@ function initKeys() {
       if (e.code === "KeyT") { e.preventDefault(); return openSheet("tasks"); }
       if (e.code === "KeyN") { e.preventDefault(); return openSheet("notes"); }
       if (e.code === "KeyC") { e.preventDefault(); return openSheet("calendar"); }
+      if (e.code === "KeyP") { e.preventDefault(); return openSheet("timer"); }
       if (e.code === "KeyS") {
         e.preventDefault();
         state.S.style = STYLES[(STYLES.indexOf(state.S.style) + 1) % STYLES.length];
@@ -63,6 +65,7 @@ async function init() {
   if (saved.glassV !== DEFAULTS.glassV) { state.S.glass = DEFAULTS.glass; state.S.glassV = DEFAULTS.glassV; }
   applyStyle();
   applyGlass();
+  applyWidgets();
   applyWallpaper();
   startClock();
   renderApps();
@@ -80,9 +83,20 @@ async function init() {
   renderWidgets();
   loadWeather();
   initBattery();
+  initTimer();
 
   document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+  document.documentElement.dataset.started = "1"; // tells recover.js that start-up worked
   requestAnimationFrame(() => document.body.classList.add("ready"));
+
+  // The update check waits until the page is idle, and its code loads only if it's switched on.
+  if (state.S.updates) {
+    (window.requestIdleCallback || setTimeout)(() =>
+      import("./update.js").then((m) => m.checkForUpdate()).catch(() => {}), { timeout: 5000 });
+  }
 }
 
-init();
+init().catch((err) => {
+  console.error(err);
+  dispatchEvent(new CustomEvent("vitrine-failed", { detail: err?.message || String(err) }));
+});

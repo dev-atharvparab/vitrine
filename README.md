@@ -29,9 +29,13 @@ Switch in **Settings → Style**, or press <kbd>Alt</kbd> + <kbd>S</kbd> anywher
 
 ## What it does
 
-- **Quick search.** Start typing anywhere. Your shortcuts show up first, then web searches. Prefix a query to pick the engine: `yt`, `gpt`, `cl`, `gh`.
-- **Shortcuts.** High-resolution logos, cached locally so tabs open instantly. White logos get a dark tile automatically. Press and hold an icon to rearrange or remove it.
-- **Widgets.** Weather, calendar, reminders, notes and battery. Reminders can be ticked off from the widget itself.
+- **Quick search.** Start typing anywhere. Your shortcuts show up first, then web searches. Pick your default engine from 13 (Google, DuckDuckGo, Bing, Brave, Perplexity, ChatGPT, Claude, YouTube, Wikipedia, Maps, GitHub, Reddit, Amazon), or prefix a query to use another: `yt`, `gpt`, `cl`, `pp`, `wiki`…
+- **Shortcuts.** High-resolution logos, cached locally so tabs open instantly. White logos get a dark tile automatically. Press and hold an icon to rearrange, rename, change its link or give it your own icon (a link or an uploaded image).
+- **Widgets.** Weather, calendar, reminders, notes, battery, a Pomodoro timer and world clocks. Switch each one on or off in Settings. Reminders can be ticked off from the widget itself.
+- **Timer.** A Pomodoro timer in every style (<kbd>Alt</kbd> + <kbd>P</kbd>) that keeps running across new tabs and chimes when time's up.
+- **World clocks.** Up to three cities, in the Glass widget and Minimal's top line.
+- **Backup.** Export everything you entered to a file and import it on another computer or after a reinstall.
+- **Safe start.** If something ever stops Vitrine from starting, you get a screen to reload, export your data or reset settings, instead of a blank tab.
 - **Calendar.** A month view in every style: a widget in Glass, a compact month in Minimal, and the date in Focus. Each opens a full calendar you can page through.
 - **Readable on any photo.** Vitrine measures how bright the wallpaper is behind each piece of text and shades only those areas, so text stays legible on snow, sky or night shots.
 - **Wallpaper.** Bing's photo of the day, any image link, or a photo from your computer, with a dim slider.
@@ -66,6 +70,7 @@ Then follow steps 2–4 above, choosing the `src` folder.
 | <kbd>Alt</kbd> + <kbd>T</kbd> | Reminders |
 | <kbd>Alt</kbd> + <kbd>N</kbd> | Notes |
 | <kbd>Alt</kbd> + <kbd>C</kbd> | Calendar |
+| <kbd>Alt</kbd> + <kbd>P</kbd> | Timer |
 | <kbd>Alt</kbd> + <kbd>S</kbd> | Next style |
 | <kbd>Esc</kbd> | Close whatever is open |
 
@@ -77,7 +82,8 @@ Everything you enter (settings, shortcuts, reminders, notes, an uploaded wallpap
 | --- | --- |
 | `bing.com` | Photo of the day, if that wallpaper is selected |
 | `gstatic.com` | Website logos for your shortcuts |
-| `open-meteo.com` | Weather for the city you enter |
+| `open-meteo.com` | Weather for the city you enter, and the time zone of a world clock city |
+| `api.github.com` | Once a day, whether a newer Vitrine exists (can be turned off) |
 
 Details in [PRIVACY.md](PRIVACY.md).
 
@@ -107,7 +113,12 @@ src/
     apps.js          shortcuts, dock, wiggle edit mode
     spotlight.js     search
     sheets.js        reminders, notes, settings
-    widgets.js       widget rendering, battery
+    widgets.js       widget rendering, which widgets show, battery
+    timer.js         Pomodoro timer
+    worldclock.js    world clocks
+    backup.js        export / import (loaded on use)
+    update.js        new-release notice (loaded when idle)
+    recover.js       recovery screen if start-up fails
 scripts/             dev server, icon + screenshot rendering, zip
 ```
 

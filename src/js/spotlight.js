@@ -1,5 +1,5 @@
 // Spotlight: start typing anywhere to search shortcuts and the web.
-import { state, $, $$, esc, ENGINES, go, looksLikeUrl, normalizeUrl, host } from "./core.js";
+import { state, $, $$, esc, ENGINES, QUICK_ENGINES, defaultEngine, go, looksLikeUrl, normalizeUrl, host } from "./core.js";
 import { hydrateIcons } from "./icons.js";
 
 let actions = [];
@@ -21,10 +21,11 @@ export function closeSpotlight() {
   $("#spot-q").blur();
 }
 
-function row(label, sub, iconUrl, action) {
+function row(label, sub, iconUrl, action, custom = "") {
   actions.push(action);
   const i = actions.length - 1;
-  return `<div class="spot-row" data-r="${i}"><div class="mini" data-letter="${esc(label[0] || "?")}"><img data-u="${esc(iconUrl)}" alt=""></div><span class="spot-label">${esc(label)}</span><span class="sub">${esc(sub)}</span></div>`;
+  const img = custom ? `<img data-c="${esc(custom)}" alt="">` : `<img data-u="${esc(iconUrl)}" alt="">`;
+  return `<div class="spot-row" data-r="${i}"><div class="mini${custom ? " custom" : ""}" data-letter="${esc(label[0] || "?")}">${img}</div><span class="spot-label">${esc(label)}</span><span class="sub">${esc(sub)}</span></div>`;
 }
 
 function render() {
@@ -49,15 +50,18 @@ function render() {
       .slice(0, 5);
     if (hits.length) {
       html += `<div class="spot-group"><div class="spot-title">Top Hits</div>`;
-      hits.forEach(([n, u]) => (html += row(n, host(u), u, (nt) => go(u, nt))));
+      hits.forEach(([n, u, ic]) => (html += row(n, host(u), u, (nt) => go(u, nt), ic)));
       html += `</div>`;
     }
   }
 
+  // The default engine first, then a few quick picks; a typed prefix narrows it to that one engine.
+  const def = defaultEngine();
+  const keys = engine ? [engine] : [def, ...QUICK_ENGINES.filter((k) => k !== def)];
   html += `<div class="spot-group"><div class="spot-title">Search</div>`;
-  (engine ? [engine] : Object.keys(ENGINES)).forEach((k) => {
+  keys.forEach((k) => {
     const [name, base, home] = ENGINES[k];
-    const sub = engine || k === "g" ? name : `${name} · ${k}`;
+    const sub = engine || k === def ? name : `${name} · ${k}`;
     html += row(query, sub, home, (nt) => go(base + encodeURIComponent(query), nt));
   });
   html += `</div>`;

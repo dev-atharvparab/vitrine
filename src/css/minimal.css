@@ -84,3 +84,6 @@ body[data-style="minimal"] #wall::after {
 #m-cal .cal-wd { color: var(--ink-3); }
 #m-cal .cal-d.we { color: var(--ink-2); }
 #m-cal .cal-d.today { color: #fff; text-shadow: none; }
+
+#m-links button.ed { font-size: 12px; }
+#m-links button.ed:hover { color: var(--ink); }
