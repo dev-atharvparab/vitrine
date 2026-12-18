@@ -87,3 +87,11 @@ body[data-style="minimal"] #wall::after {
 
 #m-links button.ed { font-size: 12px; }
 #m-links button.ed:hover { color: var(--ink); }
+
+/* world clocks: their own line under the date, so the header never overflows */
+#m-world {
+  position: absolute; top: 52px; left: 44px; max-width: 60%;
+  font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#m-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; margin-right: 24px; }

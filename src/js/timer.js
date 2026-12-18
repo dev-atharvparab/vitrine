@@ -75,8 +75,16 @@ async function finish() {
     chime();
     await save(fresh(now.phase === "focus" ? "break" : "focus"));
   };
+  // Browsers only let a tab play sound after you've clicked in it, so a tab you haven't touched
+  // waits a moment and lets a clicked tab take the finish (and the chime) when there is one.
+  if (!navigator.userActivation?.hasBeenActive) await new Promise((r) => setTimeout(r, 400));
   if (navigator.locks) await navigator.locks.request("vitrine-timer", advance);
   else await advance();
+}
+
+/** The audio output is opened only to chime, then closed again so an idle tab holds no stream. */
+function quiet() {
+  if (audio?.state === "running") audio.suspend();
 }
 
 function chime() {
@@ -94,6 +102,7 @@ function chime() {
       o.start(t + d);
       o.stop(t + d + 0.32);
     });
+    setTimeout(quiet, 1500);
   } catch { /* no sound available; the countdown already shows it's done */ }
 }
 
@@ -111,7 +120,10 @@ async function load() {
 
 // ---- controls ----
 function toggle() {
-  audio ??= new AudioContext(); // unlocks sound for the chime later
+  if (!audio) {
+    // made during a click so this tab may chime later; suspended until then
+    try { audio = new AudioContext(); quiet(); } catch {}
+  }
   if (running()) save({ ...T, end: null, left: remaining() });
   else save({ ...T, end: Date.now() + T.left, left: null });
 }

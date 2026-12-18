@@ -1,5 +1,5 @@
 // Clocks and dates for all three styles.
-import { state, $, esc } from "./core.js";
+import { state, $ } from "./core.js";
 import { weatherLine } from "./weather.js";
 import { renderWorld, worldLine } from "./worldclock.js";
 
@@ -15,8 +15,8 @@ export function renderMeta() {
   const d = new Date();
   const date = d.toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short" }).replace(",", "");
   const wx = weatherLine();
-  const world = worldLine(d);
-  $("#m-meta").innerHTML = `<b>${date}</b>${wx ? `<i>/</i>${wx}` : ""}${world ? `<i>/</i>${esc(world)}` : ""}`;
+  $("#m-meta").innerHTML = `<b>${date}</b>${wx ? `<i>/</i>${wx}` : ""}`;
+  $("#m-world").textContent = worldLine(d); // own line, so three cities never push the nav off-screen
 }
 
 export function tick() {

@@ -49,7 +49,21 @@ function cleanSettings(s, defaults) {
     const d = defaults[k];
     if (Array.isArray(d) ? Array.isArray(v) : typeof v === typeof d) out[k] = v;
   }
-  if (Array.isArray(out.widgets)) out.widgets = out.widgets.filter((w) => typeof w === "string");
+  // choices must be ones Vitrine knows, or the page could end up blank
+  const oneOf = (k, list) => { if (k in out && !list.includes(out[k])) delete out[k]; };
+  oneOf("style", ["glass", "minimal", "focus"]);
+  oneOf("wall", ["bing", "url", "upload"]);
+  const within = (k, lo, hi) => { if (k in out && !(Number.isFinite(out[k]) && out[k] >= lo && out[k] <= hi)) delete out[k]; };
+  within("dim", 0, 60);
+  within("glass", 0, 100);
+  within("focusMin", 1, 180);
+  within("breakMin", 1, 60);
+  if (Array.isArray(out.widgets)) {
+    const known = ["weather", "calendar", "tasks", "notes", "battery", "timer", "world"];
+    out.widgets = [...new Set(out.widgets.filter((w) => known.includes(w)))];
+    // the Glass column has 6 small slots and Reminders takes 2
+    if (out.widgets.reduce((n, w) => n + (w === "tasks" ? 2 : 1), 0) > 6) delete out.widgets;
+  }
   if (Array.isArray(out.clocks)) {
     out.clocks = out.clocks
       .filter((c) => plain(c) && typeof c.name === "string" && typeof c.tz === "string")

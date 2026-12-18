@@ -198,14 +198,14 @@ select option { color: #000; }
 
 /* ---------- Update note ---------- */
 #update-note {
-  position: fixed; left: 20px; bottom: 20px; z-index: 20; display: flex; align-items: center; gap: 12px;
+  position: fixed; top: 14px; left: calc(var(--cw) / 2); transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 12px;
   padding: 9px 10px 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600;
   animation: rise .5s var(--spring);
 }
 #update-note a { color: #9ccaff; text-decoration: none; }
 #update-note a:hover { text-decoration: underline; }
 #update-note button { width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.14); font-size: 16px; line-height: 1; }
-@keyframes rise { from { transform: translateY(20px); opacity: 0; } }
+@keyframes rise { from { transform: translate(-50%, -16px); opacity: 0; } }
 
 /* ---------- Recovery screen (made by recover.js only when start-up fails) ---------- */
 #recover { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #0b0f1d; font-family: var(--font, system-ui); color: #fff; }
