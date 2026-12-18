@@ -33,7 +33,9 @@ export async function renderWidgets() {
 
 export async function initBattery() {
   const widget = $("#w-battery");
-  if (!navigator.getBattery) return widget.classList.add("hide");
+  // Brave always reports a full, charging battery to resist fingerprinting,
+  // so the reading there is meaningless: hide the widget as if unsupported.
+  if (!navigator.getBattery || navigator.brave) return widget.classList.add("hide");
   const b = await navigator.getBattery();
   const draw = () => {
     const pct = Math.round(b.level * 100);
