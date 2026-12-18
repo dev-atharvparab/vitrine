@@ -57,6 +57,11 @@ export function renderApps() {
   $$("button.rm", list).forEach((b) => (b.onclick = () => removeApp(+b.dataset.i)));
   $$("button.ed", list).forEach((b) => (b.onclick = () => openAppDialog(+b.dataset.i)));
 
+  // Focus: a quiet row of your first few shortcuts under the search field
+  $("#f-links").innerHTML = state.apps.slice(0, DOCK)
+    .map(([name, url, icon]) => `<a href="${esc(url)}" title="${esc(name)}">${tile(name, url, "tile", icon)}</a>`)
+    .join("");
+
   hydrateIcons();
   wireGlassApps();
 }

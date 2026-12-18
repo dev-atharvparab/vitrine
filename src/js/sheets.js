@@ -228,6 +228,7 @@ function initEngineSettings() {
     const k = defaultEngine();
     sel.value = k;
     $("#m-engine").textContent = ENGINES[k][0].toLowerCase();
+    $("#f-engine").textContent = ENGINES[k][0];
     const prefixes = Object.keys(ENGINES).filter((p) => p !== k).join(" · ");
     $("#s-engine-foot").textContent = `Type a prefix and a space to use another engine: ${prefixes}.`;
   };

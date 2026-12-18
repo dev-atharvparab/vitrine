@@ -47,9 +47,6 @@ body.no-widgets #glass .left { display: none; }
 #g-clock {
   font-size: 236px; font-weight: 600; line-height: .92; letter-spacing: -.035em; margin-top: 2px;
   font-variant-numeric: tabular-nums; white-space: nowrap;
-  background: linear-gradient(180deg, rgba(255,255,255,.98) 0%, rgba(255,255,255,.9) 45%, rgba(236,240,248,.68) 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 2px 3px rgba(0,0,0,.14)) drop-shadow(0 12px 36px rgba(0,0,0,.22));
 }
 
 /* ---------- Widgets: one shape, one label style, no colour fills ---------- */

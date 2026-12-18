@@ -87,3 +87,21 @@ body.sheet-open .screen { transform: scale(.96); filter: brightness(.7); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
 }
+
+/* ---------- Frosted glass numerals (all three clocks) ----------
+   A translucent white fill that lets the photo glow through, a bright hairline edge,
+   and one diagonal sheen drawn from a copy of the text (data-t). Static CSS: no per-frame cost. */
+.glass-num {
+  position: relative; display: inline-block;
+  background: linear-gradient(180deg, rgba(255,255,255,.96) 0%, rgba(255,255,255,.72) 48%, rgba(255,255,255,.5) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-stroke: .008em rgba(255,255,255,.7);
+  text-shadow: none;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.12)) drop-shadow(0 10px 32px rgba(0,0,0,.24));
+}
+.glass-num::after {
+  content: attr(data-t); position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.75) 44%, rgba(255,255,255,0) 54%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-stroke: 0;
+}

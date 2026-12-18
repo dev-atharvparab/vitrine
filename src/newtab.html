@@ -78,7 +78,7 @@
       <div class="hero">
         <div class="lock">
           <div id="g-date"></div>
-          <div id="g-clock"></div>
+          <div id="g-clock" class="glass-num"></div>
         </div>
         <div class="bottom">
           <button class="glass pill search-pill" data-spotlight>
@@ -118,13 +118,16 @@
 
     <footer>
       <div class="m-left">
-        <div id="m-clock"></div>
+        <div id="m-clock"><span id="m-time" class="glass-num"></span><span id="m-ampm" class="ampm"></span></div>
         <button class="m-search" data-spotlight>
           <span>search</span><em id="m-engine">google</em>
         </button>
         <div class="m-hint">type anywhere · prefix yt gpt cl gh</div>
       </div>
-      <ol id="m-links"></ol>
+      <div class="m-right">
+        <div class="m-label">shortcuts</div>
+        <ol id="m-links"></ol>
+      </div>
     </footer>
 
     <div id="m-world"></div>
@@ -140,13 +143,15 @@
   <!-- ===================== Focus ===================== -->
   <main id="focus" class="screen">
     <div class="f-center">
-      <div id="f-clock"></div>
-      <button id="f-date" data-sheet="calendar" title="Open calendar"></button>
+      <div id="f-clock" class="glass-num"></div>
+      <button id="f-date" data-sheet="calendar" title="Open calendar"><span id="f-greet"></span><span id="f-day"></span></button>
       <button id="f-timer" class="hide" data-sheet="timer" title="Open timer"></button>
       <button class="f-search" data-spotlight>
         <svg viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m10.5 10.5 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
         <span>Search or type a URL</span>
+        <em id="f-engine">Google</em>
       </button>
+      <nav id="f-links" aria-label="Shortcuts"></nav>
     </div>
     <button class="f-gear" data-sheet="settings" aria-label="Settings">
       <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm8.4 4.3-.1-1.8 2-1.6-2-3.4-2.4.9a8 8 0 0 0-1.6-.9L16 3.6h-4l-.4 2.5a8 8 0 0 0-1.6.9l-2.4-.9-2 3.4 2 1.6-.1.9.1.9-2 1.6 2 3.4 2.4-.9c.5.4 1 .7 1.6.9l.4 2.5h4l.4-2.5c.6-.2 1.1-.5 1.6-.9l2.4.9 2-3.4-2-1.6z"/></svg>

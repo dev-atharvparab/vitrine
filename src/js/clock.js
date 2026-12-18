@@ -19,27 +19,36 @@ export function renderMeta() {
   $("#m-world").textContent = worldLine(d); // own line, so three cities never push the nav off-screen
 }
 
+/** Sets a clock's digits and the copy the glass sheen is drawn from; skips the DOM when unchanged. */
+function setNum(el, t) {
+  if (el.dataset.t === t) return;
+  el.textContent = t;
+  el.dataset.t = t;
+}
+
 export function tick() {
   const d = new Date();
   const { time, ampm } = parts(d);
   const longDate = d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
   // Glass
-  $("#g-clock").textContent = time;
+  setNum($("#g-clock"), time);
   $("#g-date").textContent = longDate;
   $("#cal-day").textContent = d.toLocaleDateString("en-GB", { weekday: "long" });
   $("#cal-num").textContent = d.getDate();
   if (state.S.widgets.includes("world")) renderWorld(d);
 
   // Minimal
-  $("#m-clock").innerHTML = `${time}${ampm ? `<span class="ampm">${ampm}</span>` : ""}`;
+  setNum($("#m-time"), time);
+  $("#m-ampm").textContent = ampm;
   renderMeta();
 
   // Focus
-  $("#f-clock").textContent = time;
+  setNum($("#f-clock"), time);
   const hr = d.getHours();
   const greet = hr < 5 ? "Good night" : hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
-  $("#f-date").textContent = `${greet} · ${longDate}`;
+  $("#f-greet").textContent = greet;
+  $("#f-day").textContent = longDate;
 }
 
 export function startClock() {
