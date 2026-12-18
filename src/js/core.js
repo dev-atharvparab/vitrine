@@ -63,7 +63,7 @@ export const DEFAULTS = {
 };
 
 /** The first DOCK entries sit in the Glass dock; the rest fill the home screen. */
-export const DOCK = 4;
+export const DOCK = 6;
 
 export const DEFAULT_APPS = [
   ["YouTube", "https://www.youtube.com"],

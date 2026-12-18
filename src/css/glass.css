@@ -12,26 +12,43 @@
   --ink-2: rgba(255,255,255,.72);
   --ink-3: rgba(255,255,255,.5);
 }
+/* A soft pool of shade behind the clock, deeper on bright skies, and a gentle one behind the widget rail. */
 body[data-style="glass"] #wall::after {
   background:
-    linear-gradient(to bottom, rgba(0,0,0, calc(.06 + var(--lum-left) * .3)) 0%, rgba(0,0,0,0) 42%),
+    radial-gradient(ellipse 34% 26% at 63% 27%, rgba(0,0,0, calc(var(--lum-top) * .32)) 0%, rgba(0,0,0,0) 100%),
     linear-gradient(to right, rgba(0,0,0, calc(var(--lum-widgets) * .22)) 0%, rgba(0,0,0,0) 34%),
+    rgba(0, 0, 0, var(--dim));
+}
+body[data-style="glass"].no-widgets #wall::after {
+  background:
+    radial-gradient(ellipse 38% 26% at 50% 27%, rgba(0,0,0, calc(var(--lum-top) * .32)) 0%, rgba(0,0,0,0) 100%),
     rgba(0, 0, 0, var(--dim));
 }
 
 #glass .stage {
   display: flex; gap: 72px; height: 100%;
-  padding: var(--top) var(--edge) 40px;
+  padding: var(--top) var(--edge) 28px;
 }
 #glass .left { width: calc(var(--w) * 2 + var(--gap)); flex-shrink: 0; display: flex; flex-direction: column; }
+body.no-widgets #glass .left { display: none; }
 
-/* ---------- Clock ---------- */
-.lock { margin-bottom: 32px; text-shadow: 0 1px 2px rgba(0,0,0,.25), 0 0 24px rgba(0,0,0,.18); }
-#g-date { font-size: 17px; font-weight: 600; letter-spacing: .01em; color: rgba(255,255,255,.9); }
+/* the hero column: clock at the top, search and dock at the bottom, all centred */
+#glass .hero { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+
+/* ---------- Clock ----------
+   Large, semibold numerals in a soft white-to-frost gradient, lit from above, with a deep, soft
+   drop shadow so they float in the photo. All CSS; nothing is drawn per frame. */
+.lock { text-align: center; padding-top: 18px; }
+#g-date {
+  font-size: 19px; font-weight: 500; letter-spacing: .02em; color: rgba(255,255,255,.92);
+  text-shadow: 0 1px 2px rgba(0,0,0,.3), 0 0 18px rgba(0,0,0,.2);
+}
 #g-clock {
-  font-size: 176px; font-weight: 300; line-height: .84; letter-spacing: -.05em; margin: 12px 0 0 -8px; white-space: nowrap;
-  font-variant-numeric: tabular-nums; color: rgba(255,255,255,.94);
-  text-shadow: 0 2px 4px rgba(0,0,0,.12), 0 8px 40px rgba(0,0,0,.22);
+  font-size: 236px; font-weight: 600; line-height: .92; letter-spacing: -.035em; margin-top: 2px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+  background: linear-gradient(180deg, rgba(255,255,255,.98) 0%, rgba(255,255,255,.9) 45%, rgba(236,240,248,.68) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.14)) drop-shadow(0 12px 36px rgba(0,0,0,.22));
 }
 
 /* ---------- Widgets: one shape, one label style, no colour fills ---------- */
@@ -132,11 +149,30 @@ body[data-style="glass"] #wall::after {
 #wc-list:has(li:nth-child(3)) .wc-time { font-size: 16px; }
 #wc-list:has(li:nth-child(3)) .wc-city { font-size: 13px; }
 
-/* ---------- Apps: aligned to the date line, quieter tiles ---------- */
+/* ---------- All Apps: a panel over the photo, opened from the dock ---------- */
+#launch {
+  position: fixed; top: 0; left: 0; width: var(--cw); height: var(--ch); z-index: 8;
+  display: grid; place-items: center; background: rgba(0,0,0,.28);
+  opacity: 0; pointer-events: none; transition: opacity .3s var(--ease);
+}
+body.launch #launch { opacity: 1; pointer-events: auto; }
+body.launch #wall { filter: blur(24px) brightness(.75); transform: scale(1.06); }
+body.launch #glass .stage { opacity: 0; transform: scale(.97); }
+#glass .stage { transition: opacity .3s var(--ease), transform .4s var(--ease); }
+.launch-box {
+  width: 840px; max-height: calc(var(--ch) * .78); border-radius: 30px; padding: 22px 28px 28px;
+  display: flex; flex-direction: column; overflow: hidden;
+  --glass-tint: rgba(20, 20, 26, .3); --glass-filter: blur(30px) saturate(160%);
+  transform: translateY(16px) scale(.97); transition: transform .45s var(--spring);
+}
+body.launch .launch-box { transform: none; }
+.launch-head { display: flex; align-items: baseline; gap: 14px; padding: 0 4px 18px; }
+.launch-head h2 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+.launch-hint { font-size: 13px; color: var(--ink-3); flex: 1; }
+.launch-head .link-btn { padding: 4px 0; font-weight: 600; }
 #grid {
-  flex: 1; display: grid; align-content: start; justify-content: end;
-  grid-template-columns: repeat(6, 96px); grid-auto-rows: 104px; gap: 20px 24px;
-  padding-top: 4px;
+  display: grid; justify-content: center; overflow-y: auto; padding: 6px 0;
+  grid-template-columns: repeat(6, 104px); grid-auto-rows: 104px; gap: 18px 20px;
 }
 .app { display: flex; flex-direction: column; align-items: center; gap: 8px; text-decoration: none; position: relative; cursor: pointer; transition: transform .22s, opacity .22s; }
 .tile {
@@ -149,8 +185,9 @@ body[data-style="glass"] #wall::after {
 .tile img { width: 60%; height: 60%; object-fit: contain; }
 .tile.dark { background: #1c1c1e; box-shadow: 0 1px 2px rgba(0,0,0,.2), 0 6px 16px rgba(0,0,0,.2), inset 0 0 0 .5px rgba(255,255,255,.14); }
 .tile.lettered { background: linear-gradient(160deg, hsl(var(--h) 55% 58%), hsl(var(--h) 60% 42%)); font-size: 26px; font-weight: 600; color: #fff; }
-.tile.settings { background: rgba(255,255,255,.16); backdrop-filter: blur(12px); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.3), 0 6px 16px rgba(0,0,0,.12); }
-.tile.settings svg { width: 52%; height: 52%; }
+.tile.sys-tile { background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.28), 0 6px 16px rgba(0,0,0,.1); }
+.tile.sys-tile svg { width: 46%; height: 46%; }
+.app.add .tile { background: none; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
 .tile.custom { background: rgba(255,255,255,.12); }
 .tile.custom img { width: 100%; height: 100%; object-fit: cover; }
 .app:hover .tile { transform: translateY(-2px) scale(1.04); box-shadow: 0 2px 4px rgba(0,0,0,.14), 0 12px 28px rgba(0,0,0,.22); }
@@ -162,18 +199,27 @@ body[data-style="glass"] #wall::after {
 .app.removing { transform: scale(.3); opacity: 0; }
 
 /* ---------- Dock and search ---------- */
-#glass .bottom { position: absolute; left: 0; right: 0; bottom: 28px; display: flex; flex-direction: column; align-items: center; gap: 14px; pointer-events: none; }
-#glass .bottom > * { pointer-events: auto; }
+#glass .bottom { display: flex; flex-direction: column; align-items: center; gap: 16px; }
 .search-pill {
-  display: flex; align-items: center; gap: 10px; width: 300px; height: 40px; padding: 0 16px;
-  font-size: 14px; font-weight: 500; color: rgba(255,255,255,.78); text-align: left;
+  display: flex; align-items: center; gap: 10px; width: 340px; height: 42px; padding: 0 18px;
+  font-size: 14px; font-weight: 500; color: rgba(255,255,255,.82); text-align: left;
   transition: transform .3s var(--spring), background .2s;
 }
 .search-pill:hover { transform: scale(1.02); --glass-tint: rgba(255,255,255,.1); }
 .search-pill svg { width: 14px; height: 14px; opacity: .8; }
-.dock { display: flex; gap: 16px; padding: 12px; border-radius: 28px; }
-.dock .tile { --icon: 56px; --r-icon: 14px; }
+.search-pill span { flex: 1; }
+.search-pill kbd { font: inherit; font-size: 12px; color: rgba(255,255,255,.5); }
+.dock { display: flex; align-items: center; gap: 14px; padding: 11px 12px; border-radius: 26px; }
+.dock .app { --icon: 54px; --r-icon: 14px; }
 .dock .label { display: none; }
+/* names appear above dock icons on hover, like a tooltip */
+.dock .app::after {
+  content: attr(title); position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translate(-50%, 4px);
+  padding: 4px 9px; border-radius: 7px; background: rgba(20,20,24,.72); backdrop-filter: blur(10px);
+  font-size: 12px; font-weight: 500; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s;
+}
+.dock .app:hover::after { opacity: 1; transform: translate(-50%, 0); }
+.dock-sep { width: 1px; align-self: stretch; margin: 6px 2px; background: rgba(255,255,255,.22); }
 
 /* ---------- Wiggle edit mode ---------- */
 #done-btn {

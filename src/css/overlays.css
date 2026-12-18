@@ -111,7 +111,7 @@ input[type="range"]::-webkit-slider-thumb { appearance: none; width: 26px; heigh
 }
 
 /* ---------- Add Website alert ---------- */
-#alert-backdrop {
+#alert-backdrop { z-index: 20;
   position: fixed; top: 0; left: 0; width: var(--cw); height: var(--ch);
   background: rgba(0,0,0,.35); display: grid; place-items: center;
   opacity: 0; pointer-events: none; transition: opacity .25s;

@@ -5,7 +5,7 @@ import { addClock, removeClock, renderWorld, MAX_CLOCKS } from "./worldclock.js"
 import { applyWallpaper, setUploadedWallpaper, hasUploadedWallpaper } from "./wallpaper.js";
 import { loadWeather } from "./weather.js";
 import { tick } from "./clock.js";
-import { setEditing, openAddDialog } from "./apps.js";
+import { setEditing, openAddDialog, openLaunch } from "./apps.js";
 import { closeSpotlight } from "./spotlight.js";
 import { resetCalendarSheet } from "./calendar.js";
 
@@ -174,7 +174,7 @@ function initSettings() {
   $("#s-edit").onclick = () => {
     closeSheet();
     if (S.style !== "glass") { S.style = "glass"; saveSettings(); applyStyle(); }
-    setTimeout(() => setEditing(true), 300);
+    setTimeout(() => openLaunch(true), 300);
   };
   $("#s-add").onclick = () => { closeSheet(); setTimeout(openAddDialog, 300); };
 }

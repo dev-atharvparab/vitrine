@@ -13,7 +13,22 @@ function appEl([name, url, icon], i) {
   a.className = "app";
   a.href = url;
   a.dataset.i = i;
+  a.title = name;
   a.innerHTML = `<button class="minus" aria-label="Remove ${esc(name)}">−</button>${tile(name, url, "tile", icon)}<span class="label">${esc(name)}</span>`;
+  return a;
+}
+
+const GRID_ICON = `<svg viewBox="0 0 24 24"><g fill="#fff">${[4, 10, 16].flatMap((y) => [4, 10, 16].map((x) => `<rect x="${x}" y="${y}" width="4" height="4" rx="1.2"/>`)).join("")}</g></svg>`;
+const PLUS = `<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`;
+
+/** A system button styled like an app (All Apps, Settings, Add). */
+function sysEl(cls, icon, label, onClick) {
+  const a = document.createElement("a");
+  a.className = `app sys ${cls}`;
+  a.href = "#";
+  a.title = label;
+  a.innerHTML = `<div class="tile sys-tile">${icon}</div><span class="label">${label}</span>`;
+  a.onclick = (e) => { e.preventDefault(); if (!state.editing) onClick(); };
   return a;
 }
 
@@ -21,14 +36,19 @@ export function renderApps() {
   const grid = $("#grid"), dock = $("#dock"), list = $("#m-links");
   grid.innerHTML = dock.innerHTML = list.innerHTML = "";
 
-  state.apps.forEach((app, i) => (i < DOCK ? dock : grid).appendChild(appEl(app, i)));
-
-  const settings = document.createElement("a");
-  settings.className = "app sys";
-  settings.href = "#";
-  settings.innerHTML = `<div class="tile settings">${GEAR}</div><span class="label">Settings</span>`;
-  settings.onclick = (e) => { e.preventDefault(); if (!state.editing) openSettings(); };
-  grid.appendChild(settings);
+  // The dock holds your first few shortcuts; All Apps holds every one of them.
+  state.apps.forEach((app, i) => {
+    if (i < DOCK) dock.appendChild(appEl(app, i));
+    grid.appendChild(appEl(app, i));
+  });
+  const sep = document.createElement("span");
+  sep.className = "dock-sep";
+  dock.append(
+    sep,
+    sysEl("all", GRID_ICON, "All Apps", openLaunch),
+    sysEl("gear", GEAR, "Settings", openSettings),
+  );
+  grid.appendChild(sysEl("add", PLUS, "Add", () => openAppDialog(-1)));
 
   list.innerHTML = state.apps
     .map(([name, url], i) =>
@@ -94,6 +114,17 @@ export function setEditing(on) {
   state.editing = on;
   document.body.classList.toggle("editing", on);
   $$("#glass .app:not(.sys)").forEach((el) => (el.draggable = on));
+}
+
+// ---- All Apps overlay ----
+export const launchOpen = () => document.body.classList.contains("launch");
+export function openLaunch(edit = false) {
+  document.body.classList.add("launch");
+  if (edit) setTimeout(() => setEditing(true), 250);
+}
+export function closeLaunch() {
+  setEditing(false);
+  document.body.classList.remove("launch");
 }
 
 // ---- "Add Website" / "Edit Website" alert ----
@@ -175,5 +206,11 @@ export function initApps() {
   $("#done-btn").onclick = () => setEditing(false);
   $("#glass .stage").addEventListener("click", (e) => {
     if (state.editing && !e.target.closest(".app")) setEditing(false);
+  });
+  $("#launch-done").onclick = () => (state.editing ? setEditing(false) : closeLaunch());
+  // a click on the backdrop (not the panel) closes All Apps
+  $("#launch").addEventListener("click", (e) => {
+    if (e.target.id !== "launch") return;
+    state.editing ? setEditing(false) : closeLaunch();
   });
 }

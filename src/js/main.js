@@ -3,7 +3,7 @@ import { store, state, DEFAULTS, DEFAULT_APPS, STYLES, applyStyle, applyGlass, g
 import { applyWallpaper } from "./wallpaper.js";
 import { loadWeather } from "./weather.js";
 import { startClock, tick } from "./clock.js";
-import { renderApps, initApps, setEditing, onOpenSettings, addDialogOpen, closeAddDialog } from "./apps.js";
+import { renderApps, initApps, setEditing, onOpenSettings, addDialogOpen, closeAddDialog, launchOpen, openLaunch, closeLaunch } from "./apps.js";
 import { initSpotlight, openSpotlight, closeSpotlight, spotlightOpen } from "./spotlight.js";
 import { initSheets, openSheet, closeSheet, sheetOpen, refreshSettingsUI } from "./sheets.js";
 import { renderWidgets, initBattery, applyWidgets, batteryOk } from "./widgets.js";
@@ -27,6 +27,8 @@ function initKeys() {
       if (addDialogOpen()) return closeAddDialog();
       if (sheetOpen()) return closeSheet();
       if (spotlightOpen()) return closeSpotlight();
+      if (state.editing) return setEditing(false);
+      if (launchOpen()) return closeLaunch();
       return setEditing(false);
     }
     if (e.altKey && !e.ctrlKey && !e.metaKey) {
@@ -36,6 +38,7 @@ function initKeys() {
       if (e.code === "KeyN") { e.preventDefault(); return openSheet("notes"); }
       if (e.code === "KeyC") { e.preventDefault(); return openSheet("calendar"); }
       if (e.code === "KeyP") { e.preventDefault(); return openSheet("timer"); }
+      if (e.code === "KeyA" && state.S.style === "glass") { e.preventDefault(); return launchOpen() ? closeLaunch() : openLaunch(); }
       if (e.code === "KeyS") {
         e.preventDefault();
         state.S.style = STYLES[(STYLES.indexOf(state.S.style) + 1) % STYLES.length];

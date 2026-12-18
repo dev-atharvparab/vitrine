@@ -51,6 +51,8 @@ export function applyWidgets() {
     const w = el.dataset.w;
     el.classList.toggle("hide", !on.has(w) || (w === "battery" && !batteryOk()));
   });
+  // with every widget off, the clock and dock centre on the whole screen
+  document.body.classList.toggle("no-widgets", !$$("#glass .widgets [data-w]:not(.hide)").length);
 }
 
 export async function initBattery() {

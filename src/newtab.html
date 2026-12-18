@@ -21,11 +21,6 @@
 
     <div class="stage">
       <div class="left">
-        <div class="lock">
-          <div id="g-date"></div>
-          <div id="g-clock"></div>
-        </div>
-
         <div class="widgets">
           <div class="widget small glass weather" id="w-weather" data-w="weather">
             <div class="wx-top"><span id="wx-city">Weather</span><svg viewBox="0 0 10 10" class="loc"><path d="M9 1 1 4.6l3.6.8.8 3.6z" fill="currentColor"/></svg></div>
@@ -79,15 +74,32 @@
         </div>
       </div>
 
-      <div class="grid" id="grid"></div>
+      <!-- the hero: date and clock, with search and the dock below, centred in the open space -->
+      <div class="hero">
+        <div class="lock">
+          <div id="g-date"></div>
+          <div id="g-clock"></div>
+        </div>
+        <div class="bottom">
+          <button class="glass pill search-pill" data-spotlight>
+            <svg viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m10.5 10.5 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>Search</span><kbd>type anywhere</kbd>
+          </button>
+          <div class="dock glass" id="dock"></div>
+        </div>
+      </div>
     </div>
 
-    <div class="bottom">
-      <button class="glass pill search-pill" data-spotlight>
-        <svg viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m10.5 10.5 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        Search
-      </button>
-      <div class="dock glass" id="dock"></div>
+    <!-- All Apps: every shortcut, opened from the dock -->
+    <div id="launch" role="dialog" aria-label="All Apps">
+      <div class="launch-box glass">
+        <div class="launch-head">
+          <h2>All Apps</h2>
+          <span class="launch-hint">Press and hold an icon to edit</span>
+          <button id="launch-done" class="link-btn">Done</button>
+        </div>
+        <div class="grid" id="grid"></div>
+      </div>
     </div>
   </main>
 
