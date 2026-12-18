@@ -46,7 +46,7 @@ export function renderApps() {
   dock.append(
     sep,
     sysEl("all", GRID_ICON, "All Apps", openLaunch),
-    sysEl("gear", GEAR, "Settings", openSettings),
+    sysEl("gear", GEAR, "Settings", () => openSettings()), // late-bound: set by main.js after the first render
   );
   grid.appendChild(sysEl("add", PLUS, "Add", () => openAppDialog(-1)));
 
