@@ -62,7 +62,7 @@ export async function initBattery() {
     $("#bat-pct").textContent = `${pct}%`;
     const ring = $("#bat-ring");
     ring.style.strokeDashoffset = 264 * (1 - b.level);
-    ring.style.stroke = pct <= 20 && !b.charging ? "var(--red)" : "var(--green)";
+    ring.style.stroke = pct <= 20 && !b.charging ? "var(--red)" : "";
     widget.classList.toggle("charging", b.charging);
   };
   draw();

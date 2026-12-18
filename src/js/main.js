@@ -6,7 +6,7 @@ import { startClock, tick } from "./clock.js";
 import { renderApps, initApps, setEditing, onOpenSettings, addDialogOpen, closeAddDialog } from "./apps.js";
 import { initSpotlight, openSpotlight, closeSpotlight, spotlightOpen } from "./spotlight.js";
 import { initSheets, openSheet, closeSheet, sheetOpen, refreshSettingsUI } from "./sheets.js";
-import { renderWidgets, initBattery, applyWidgets } from "./widgets.js";
+import { renderWidgets, initBattery, applyWidgets, batteryOk } from "./widgets.js";
 import { initCalendar } from "./calendar.js";
 import { initTimer } from "./timer.js";
 
@@ -92,6 +92,9 @@ async function init() {
   const saved = await store.get("settings", {});
   state.S = { ...DEFAULTS, ...saved };
   state.apps = await store.get("apps", DEFAULT_APPS);
+
+  // No battery reading (desktops, Brave): give its slot to the timer, unless you've chosen your own widgets
+  if (!saved.widgets && !batteryOk()) state.S.widgets = DEFAULTS.widgets.map((w) => (w === "battery" ? "timer" : w));
 
   // settings saved before the clearer default still hold the old 80
   if (saved.glassV !== DEFAULTS.glassV) { state.S.glass = DEFAULTS.glass; state.S.glassV = DEFAULTS.glassV; }
