@@ -18,6 +18,25 @@ export const store = {
   },
 };
 
+/**
+ * Calls fn(newValue) when another tab (or this one) saves `key`. Every open New Tab keeps its own
+ * copy of settings and shortcuts, so each must pick up the others' saves, or the next save from an
+ * older tab would put back what it remembered.
+ */
+const watchers = {};
+export function onStored(key, fn) {
+  if (!Object.keys(watchers).length) {
+    const fire = (k, v) => watchers[k]?.forEach((f) => f(v));
+    if (ext) chrome.storage.onChanged.addListener((c, area) => {
+      if (area === "local") for (const k in c) fire(k, c[k].newValue);
+    });
+    else addEventListener("storage", (e) => {
+      if (e.key) fire(e.key, e.newValue == null ? undefined : JSON.parse(e.newValue));
+    });
+  }
+  (watchers[key] ??= []).push(fn);
+}
+
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export const esc = (s) =>

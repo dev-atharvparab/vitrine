@@ -1,11 +1,11 @@
 // Entry point: load settings, render, and wire global keyboard shortcuts.
-import { store, state, DEFAULTS, DEFAULT_APPS, STYLES, applyStyle, applyGlass, go, $ } from "./core.js";
+import { store, state, DEFAULTS, DEFAULT_APPS, STYLES, applyStyle, applyGlass, go, $, onStored } from "./core.js";
 import { applyWallpaper } from "./wallpaper.js";
 import { loadWeather } from "./weather.js";
 import { startClock, tick } from "./clock.js";
 import { renderApps, initApps, setEditing, onOpenSettings, addDialogOpen, closeAddDialog } from "./apps.js";
 import { initSpotlight, openSpotlight, closeSpotlight, spotlightOpen } from "./spotlight.js";
-import { initSheets, openSheet, closeSheet, sheetOpen } from "./sheets.js";
+import { initSheets, openSheet, closeSheet, sheetOpen, refreshSettingsUI } from "./sheets.js";
 import { renderWidgets, initBattery, applyWidgets } from "./widgets.js";
 import { initCalendar } from "./calendar.js";
 import { initTimer } from "./timer.js";
@@ -53,6 +53,38 @@ function initKeys() {
   });
 }
 
+/**
+ * Each open New Tab holds its own copy of settings and shortcuts. When another tab saves, take its
+ * version so this tab never writes an older one back over it. Settings are updated in place (other
+ * modules hold a reference to state.S), and only the parts that changed are redrawn.
+ */
+function followOtherTabs() {
+  onStored("settings", (next) => {
+    if (!next || JSON.stringify(next) === JSON.stringify(state.S)) return; // our own save
+    const before = { ...state.S };
+    for (const k of Object.keys(state.S)) if (!(k in next)) state.S[k] = DEFAULTS[k];
+    Object.assign(state.S, next);
+    const changed = (...keys) => keys.some((k) => JSON.stringify(before[k]) !== JSON.stringify(state.S[k]));
+
+    if (changed("style")) applyStyle();
+    if (changed("glass")) applyGlass();
+    if (changed("widgets")) applyWidgets();
+    if (changed("wall", "wallUrl", "wallData", "dim")) applyWallpaper();
+    if (changed("city")) loadWeather();
+    tick(); // clock format, world clocks
+    refreshSettingsUI();
+  });
+
+  onStored("apps", (next) => {
+    if (!Array.isArray(next) || JSON.stringify(next) === JSON.stringify(state.apps)) return;
+    state.apps = next;
+    if (!addDialogOpen()) renderApps(); // an open edit dialog keeps its index until it closes
+  });
+
+  // an uploaded photo replaced in another tab (same "upload" setting, new image)
+  onStored("wallUpload", () => { if (state.S.wall === "upload") applyWallpaper(); });
+}
+
 async function init() {
   fit();
   addEventListener("resize", fit);
@@ -86,6 +118,7 @@ async function init() {
   initTimer();
 
   document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+  followOtherTabs();
   document.documentElement.dataset.started = "1"; // tells recover.js that start-up worked
   requestAnimationFrame(() => document.body.classList.add("ready"));
 

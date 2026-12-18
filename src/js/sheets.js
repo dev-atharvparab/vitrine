@@ -1,5 +1,5 @@
 // Sheets: Reminders, Notes and Settings.
-import { store, state, saveSettings, applyStyle, $, $$, esc, applyGlass, ENGINES, DEFAULTS, defaultEngine } from "./core.js";
+import { store, state, saveSettings, applyStyle, $, $$, esc, applyGlass, ENGINES, DEFAULTS, defaultEngine, onStored } from "./core.js";
 import { renderWidgets, applyWidgets, WIDGETS, SLOTS, slotsUsed, batteryOk } from "./widgets.js";
 import { addClock, removeClock, renderWorld, MAX_CLOCKS } from "./worldclock.js";
 import { applyWallpaper, setUploadedWallpaper, hasUploadedWallpaper } from "./wallpaper.js";
@@ -64,6 +64,7 @@ function initTasks() {
   });
   $("#clear-done").onclick = () => update((t) => t.splice(0, t.length, ...t.filter((x) => !x.done)));
   document.addEventListener("tasks", () => { renderTasks(); renderWidgets(); });
+  onStored("tasks", () => { renderTasks(); renderWidgets(); }); // changed in another tab
   renderTasks();
 }
 
@@ -76,10 +77,18 @@ async function initNotes() {
     clearTimeout(timer);
     timer = setTimeout(() => store.set("notes", area.value), 300);
   });
+  // another tab edited the note: show it, unless you're typing here right now
+  onStored("notes", (v = "") => {
+    if (document.activeElement !== area && v !== area.value) area.value = v;
+    renderWidgets();
+  });
 }
 
 // ---- Settings ----
 const syncers = [];
+
+/** Redraws every Settings control from state.S, e.g. after another tab saved settings. */
+export const refreshSettingsUI = () => syncers.forEach((sync) => sync());
 
 function segmented(id, key, after) {
   const buttons = $$(`#${id} button`);
@@ -150,6 +159,18 @@ function initSettings() {
   $("#s-city").value = S.city;
   $("#s-city").onchange = (e) => { S.city = e.target.value.trim(); saveSettings(); loadWeather({ force: true }); };
 
+  // when another tab changes settings, show its values (but don't overwrite a field being typed in)
+  syncers.push(() => {
+    const set = (id, prop, v) => { const el = $(id); if (el !== document.activeElement) el[prop] = v; };
+    set("#s-wall-url", "value", S.wallUrl);
+    set("#s-dim", "value", S.dim);
+    set("#s-glass", "value", S.glass);
+    set("#s-24h", "checked", S.h24);
+    set("#s-city", "value", S.city);
+    set("#s-updates", "checked", S.updates);
+    syncWallRows();
+  });
+
   $("#s-edit").onclick = () => {
     closeSheet();
     if (S.style !== "glass") { S.style = "glass"; saveSettings(); applyStyle(); }
@@ -169,6 +190,7 @@ function initClockSettings() {
     input.disabled = state.S.clocks.length >= MAX_CLOCKS;
     input.placeholder = input.disabled ? `Up to ${MAX_CLOCKS} cities` : "Add a city, e.g. Tokyo";
   };
+  syncers.push(draw);
   $("#s-clock-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const q = input.value.trim();

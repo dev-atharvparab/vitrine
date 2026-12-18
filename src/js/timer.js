@@ -4,7 +4,7 @@
 // finishes (left is null); while paused or idle, `left` holds the remaining milliseconds.
 // Nothing ticks unless the timer is running AND this tab is visible; a hidden tab keeps one
 // timeout for the finish, so an idle new tab costs no CPU.
-import { store, ext, state, saveSettings, $, $$ } from "./core.js";
+import { store, state, saveSettings, onStored, $, $$ } from "./core.js";
 
 const KEY = "timer";
 let T = null;     // current timer state
@@ -128,9 +128,11 @@ function toggle() {
   else save({ ...T, end: Date.now() + T.left, left: null });
 }
 
+const syncs = [];
 function lengths(id, key) {
   const buttons = $$(`#${id} button`);
   const sync = () => buttons.forEach((b) => b.classList.toggle("on", +b.dataset.v === state.S[key]));
+  syncs.push(sync);
   buttons.forEach((b) => (b.onclick = () => {
     // a new length applies straight away if this phase hasn't been started yet
     const samePhase = (key === "focusMin") === (T.phase === "focus");
@@ -151,9 +153,8 @@ export function initTimer() {
   lengths("tm-break", "breakMin");
 
   document.addEventListener("visibilitychange", () => { schedule(); render(); });
-  // another tab started, paused or reset it
-  if (ext) chrome.storage.onChanged.addListener((c, area) => { if (area === "local" && c[KEY]) load(); });
-  else addEventListener("storage", (e) => { if (e.key === KEY) load(); });
+  onStored(KEY, load); // another tab started, paused or reset it
+  onStored("settings", () => syncs.forEach((s) => s())); // lengths changed in another tab
 
   load();
 }
