@@ -25,15 +25,15 @@ Switch in **Settings → Style**, or press <kbd>Alt</kbd> + <kbd>S</kbd> anywher
 | Glass | Minimal | Focus |
 | --- | --- | --- |
 | ![Glass](docs/screenshots/glass.png) | ![Minimal](docs/screenshots/minimal.png) | ![Focus](docs/screenshots/focus.png) |
-| A home screen: clock, widgets, app icons and a dock. | Thin oversized clock on the photo, everything else in small monospace. | One clock, one search field. |
+| A home screen: a large glass clock, widgets and a dock, with every app one click away. | An oversized clock on the photo, everything else in small monospace. | A clock, a greeting, one search field and a quiet row of shortcuts. |
 
 ## What it does
 
 - **Quick search.** Start typing anywhere. Your shortcuts show up first, then web searches. Pick your default engine from 13 (Google, DuckDuckGo, Bing, Brave, Perplexity, ChatGPT, Claude, YouTube, Wikipedia, Maps, GitHub, Reddit, Amazon), or prefix a query to use another: `yt`, `gpt`, `cl`, `pp`, `wiki`…
-- **Shortcuts.** High-resolution logos, cached locally so tabs open instantly. White logos get a dark tile automatically. Press and hold an icon to rearrange, rename, change its link or give it your own icon (a link or an uploaded image).
+- **Shortcuts.** High-resolution logos, cached locally so tabs open instantly. White logos get a dark tile automatically. The Glass dock holds the first six; **All Apps** shows every one. Press and hold an icon to rearrange, rename, change its link or give it your own icon (a link or an uploaded image).
 - **Widgets.** Weather, calendar, reminders, notes, battery, a Pomodoro timer and world clocks. Switch each one on or off in Settings. Reminders can be ticked off from the widget itself.
 - **Timer.** A Pomodoro timer in every style (<kbd>Alt</kbd> + <kbd>P</kbd>) that keeps running across new tabs and chimes when time's up.
-- **World clocks.** Up to three cities, in the Glass widget and Minimal's top line.
+- **World clocks.** Up to three cities, in the Glass widget and under Minimal's header.
 - **Backup.** Export everything you entered to a file and import it on another computer or after a reinstall.
 - **Safe start.** If something ever stops Vitrine from starting, you get a screen to reload, export your data or reset settings, instead of a blank tab.
 - **Calendar.** A month view in every style: a widget in Glass, a compact month in Minimal, and the date in Focus. Each opens a full calendar you can page through.
@@ -67,6 +67,7 @@ Then follow steps 2–4 above, choosing the `src` folder.
 | Any letter | Open quick search |
 | <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> | Choose a result · <kbd>Ctrl</kbd> + <kbd>Enter</kbd> opens it in a new tab |
 | <kbd>Alt</kbd> + <kbd>1</kbd>…<kbd>9</kbd> | Open shortcut 1–9 |
+| <kbd>Alt</kbd> + <kbd>A</kbd> | All Apps (Glass) |
 | <kbd>Alt</kbd> + <kbd>T</kbd> | Reminders |
 | <kbd>Alt</kbd> + <kbd>N</kbd> | Notes |
 | <kbd>Alt</kbd> + <kbd>C</kbd> | Calendar |
@@ -110,7 +111,7 @@ src/
     core.js          state, storage, defaults
     clock.js  calendar.js  weather.js  icons.js
     wallpaper.js     photo + adaptive shading
-    apps.js          shortcuts, dock, wiggle edit mode
+    apps.js          shortcuts, dock, All Apps, edit mode
     spotlight.js     search
     sheets.js        reminders, notes, settings
     widgets.js       widget rendering, which widgets show, battery
@@ -127,7 +128,7 @@ scripts/             dev server, icon + screenshot rendering, zip
 Bump `version` in `src/manifest.json` and `package.json`, update `CHANGELOG.md`, then:
 
 ```sh
-git tag v1.0.1 && git push --tags
+git tag v1.1.0 && git push origin v1.1.0
 ```
 
 GitHub Actions checks the tag matches the manifest and attaches the zip to a new release.

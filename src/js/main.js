@@ -118,6 +118,8 @@ async function init() {
   $("#w-weather").onclick = () =>
     state.S.city ? loadWeather({ force: true }) : openSheet("settings", "#s-city");
 
+  $("#w-world").onclick = () => { if (!state.S.clocks.length) openSheet("settings", "#s-clock-city"); };
+
   renderWidgets();
   loadWeather();
   initBattery();

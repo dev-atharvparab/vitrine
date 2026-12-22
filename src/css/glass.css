@@ -72,7 +72,12 @@ body.no-widgets #glass .left { display: none; }
 .weather.empty #wx-temp { font-size: 15px; font-weight: 500; line-height: 1.35; letter-spacing: 0; color: rgba(255,255,255,.88); }
 .wx-bottom { margin-top: auto; font-size: 13px; font-weight: 500; line-height: 1.35; color: var(--ink-2); }
 #wx-desc { color: #fff; font-weight: 600; }
-#wx-icon { height: 18px; margin-bottom: 4px; }
+/* the icon shares the label's row, so the temperature, description and high/low always fit */
+.wx-top { padding-right: 24px; }
+#wx-city { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.loc { flex-shrink: 0; }
+#wx-desc, #wx-hl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#wx-icon { position: absolute; top: 14px; right: var(--pad); height: 18px; }
 #wx-icon svg { width: 18px; height: 18px; }
 #wx-icon svg * { fill: #fff; stroke: #fff; }
 #wx-icon svg [stroke] { fill: none; }
@@ -133,7 +138,8 @@ body.no-widgets #glass .left { display: none; }
 @keyframes blink { 50% { opacity: .25; } }
 
 .world { cursor: default; }
-.world:active { transform: none; }
+.world:not(.empty):active { transform: none; }
+.world.empty { cursor: pointer; }
 .wc-head { margin-bottom: 6px; }
 #wc-list { list-style: none; display: flex; flex-direction: column; flex: 1; justify-content: space-evenly; }
 #wc-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }

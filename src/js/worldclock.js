@@ -34,8 +34,9 @@ export function zoneTime(tz, now = new Date()) {
 export function renderWorld(now = new Date()) {
   const list = $("#wc-list");
   const clocks = state.S.clocks;
+  $("#w-world").classList.toggle("empty", !clocks.length); // an empty widget opens Settings when tapped
   if (!clocks.length) {
-    list.innerHTML = `<li class="wc-empty"><b>No cities yet</b>Add them in Settings</li>`;
+    list.innerHTML = `<li class="wc-empty"><b>No cities yet</b>Tap to add one</li>`;
     return;
   }
   list.innerHTML = clocks.map(({ name, tz }) => {

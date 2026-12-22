@@ -24,8 +24,14 @@ jobs:
       - name: Package extension
         run: node scripts/build-zip.mjs
 
+      - name: Release notes from the changelog
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          awk -v h="## [$v]" 'index($0, "## [") == 1 { on = index($0, h) == 1; next } on' CHANGELOG.md > notes.md
+          [ -s notes.md ] || { echo "::error::No changelog section for $v"; exit 1; }
+
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*.zip
-          generate_release_notes: true
+          body_path: notes.md
