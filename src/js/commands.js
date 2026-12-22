@@ -241,7 +241,8 @@ function reminderCommand(value, now) {
   // "remind me tomorrow to call mum" and "remind me to call mum tomorrow"
   const when = parseWhen(m[1].replace(/^to(\s+|$)/i, ""), now);
   const text = when.text.replace(/^(to|about)(\s+|$)/i, "").trim();
-  if (!text) return null;
+  // "remind me of you", "remind me why": a search, not something to do
+  if (!text || /^(of|why|how|what|when|where|who|again)\b/i.test(text)) return null;
   return { kind: "remind", task: { text: text[0].toUpperCase() + text.slice(1), done: false, ...(when.due && { due: when.due }), ...(when.day && { day: true }) } };
 }
 

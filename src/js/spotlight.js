@@ -10,6 +10,7 @@ import { startTimer, pauseTimer } from "./timer.js";
 const actions = new WeakMap();
 let selected = null;
 let turn = 0;     // grows with every keystroke; late answers to an older one are dropped
+let lookup = 0;   // waits for a pause in typing before asking the browser
 let busy = false; // a command is finishing, so a second Enter doesn't repeat it
 
 export const spotlightOpen = () => document.body.classList.contains("spot");
@@ -29,6 +30,7 @@ export function openSpotlight(initial = "") {
 export function closeSpotlight() {
   document.body.classList.remove("spot");
   turn++;
+  clearTimeout(lookup);
   closeLibrary();
   $("#spot-q").blur();
 }
@@ -110,6 +112,7 @@ function commandRow(c) {
 // ---- drawing ----
 function render() {
   const mine = ++turn;
+  clearTimeout(lookup);
   const value = $("#spot-q").value.trim();
   const box = $("#spot-results");
   if (!value) {
@@ -129,7 +132,7 @@ function render() {
   if (!engine && !command) {
     if (looksLikeUrl(value)) {
       const url = normalizeUrl(value);
-      groups.push(group("", [row(`Open ${value}`, "Website", { site: url }, (n) => go(url, n))]));
+      groups.push(group("", [row(`Open ${value}`, "Website", { local: url }, (n) => go(url, n))]));
       shown.push(url);
     }
     const needle = value.toLowerCase();
@@ -163,17 +166,24 @@ function render() {
   box.replaceChildren(...groups);
   hydrateIcons(box);
   select($(".spot-row", box));
-  if (local) searchLibrary(value, shown).then((found) => { if (mine === turn) showLocal(slot, found); });
+  if (local) lookup = setTimeout(() => {
+    searchLibrary(value, shown, (found, done) => { if (mine === turn) showLocal(slot, found, done); }).catch(() => {});
+  }, 120);
 }
 
-function showLocal(slot, found) {
+function showLocal(slot, found, done) {
+  const waiting = done ? null : $('[data-group="History"]', slot); // stays put until the new history arrives
   const kept = slot.contains(selected) ? selected.dataset.url : null;
-  slot.replaceChildren(...found.map(({ title, items }) => group(title, items.map((x) => {
-    const el = row(x.name, x.tab ? "Switch to tab" : host(x.url), { local: x.url },
-      (nt) => (x.tab && !nt ? switchToTab(x.tab).catch(() => go(x.url)) : go(x.url, nt)));
-    el.dataset.url = x.url;
-    return el;
-  }))));
+  slot.replaceChildren(...found.map(({ title, items }) => {
+    const box = group(title, items.map((x) => {
+      const el = row(x.name, x.tab ? "Switch to tab" : host(x.url), { local: x.url },
+        (nt) => (x.tab && !nt ? switchToTab(x.tab).catch(() => go(x.url)) : go(x.url, nt)));
+      el.dataset.url = x.url;
+      return el;
+    }));
+    box.dataset.group = title;
+    return box;
+  }), ...(waiting ? [waiting] : []));
   if (kept != null) select($$(".spot-row", slot).find((r) => r.dataset.url === kept) || $("#spot-results .spot-row"));
 }
 

@@ -15,7 +15,7 @@ test("sums", () => {
 
 test("ordinary searches are left alone", () => {
   for (const q of ["2024", "covid-19", "2026-12-22", "24/7", "9/11", "022-1234567", "+91 98765", "-5", "c++", "top 10 movies", "x", "3.14", "iphone 15 pro",
-    "10 in", "how to in", "5 stars to 3 stars", "timer", "timer app", "remind", "remind me", "remind me to", "remind me tomorrow", "10 constructor in toString", "i5 vs i7", "50%"]) {
+    "10 in", "how to in", "5 stars to 3 stars", "timer", "timer app", "remind", "remind me", "remind me to", "remind me of you lyrics", "remind me why", "remind me again tomorrow", "remind me tomorrow", "10 constructor in toString", "i5 vs i7", "50%"]) {
     const c = parseCommand(q, now);
     assert.equal(c, null, `${q} → ${JSON.stringify(c)}`);
   }
