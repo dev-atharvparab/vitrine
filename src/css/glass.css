@@ -101,7 +101,12 @@ body.no-widgets #glass .left { display: none; }
 #rm-list { list-style: none; flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
 #rm-list li { display: flex; gap: 10px; align-items: center; padding: 8px 0; font-size: 14px; font-weight: 500; border-bottom: .5px solid rgba(255,255,255,.14); transition: opacity .3s; }
 #rm-list li:last-child { border: none; }
-#rm-list li span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* a dated reminder shows its time on a second line, so neither is cut short */
+#rm-list li:has(.due) { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; padding: 3px 0; }
+#rm-list li:has(.due) .circle { grid-row: span 2; }
+#rm-list .due { font-size: 11px; font-weight: 500; line-height: 1.2; color: var(--ink-3); }
+#rm-list .due.late { color: #ff8a80; }
+#rm-list li span:nth-child(2) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #rm-list li.done { opacity: .45; }
 #rm-list li.empty { flex-direction: column; align-items: flex-start; gap: 2px; color: var(--ink-3); border: none; font-size: 13px; }
 #rm-list li.empty b { color: rgba(255,255,255,.9); font-weight: 600; font-size: 14px; }

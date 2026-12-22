@@ -125,7 +125,8 @@ async function init() {
   initBattery();
   initTimer();
 
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { tick(); renderWidgets(); } });
+  setInterval(() => { if (!document.hidden) renderWidgets(); }, 60e3); // "Today 5:00 pm" turns red when it's late
   followOtherTabs();
   document.documentElement.dataset.started = "1"; // tells recover.js that start-up worked
   requestAnimationFrame(() => document.body.classList.add("ready"));

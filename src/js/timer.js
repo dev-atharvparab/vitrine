@@ -119,12 +119,24 @@ async function load() {
 }
 
 // ---- controls ----
+/** Made during a click or key press so this tab may chime later; suspended until then. */
+function allowSound() {
+  if (!audio) try { audio = new AudioContext(); quiet(); } catch {}
+}
+
+/** From the search field: "timer 15" runs a focus phase of that length. */
+export function startTimer(ms) {
+  allowSound();
+  return save({ phase: "focus", end: Date.now() + ms, left: null });
+}
+
+export function pauseTimer() {
+  if (running()) return save({ ...T, end: null, left: remaining() });
+}
+
 function toggle() {
-  if (!audio) {
-    // made during a click so this tab may chime later; suspended until then
-    try { audio = new AudioContext(); quiet(); } catch {}
-  }
-  if (running()) save({ ...T, end: null, left: remaining() });
+  allowSound();
+  if (running()) pauseTimer();
   else save({ ...T, end: Date.now() + T.left, left: null });
 }
 

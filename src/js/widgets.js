@@ -1,9 +1,18 @@
 // Glass widgets that mirror stored data: Reminders, Notes and Battery.
 import { store, state, $, $$ } from "./core.js";
+import { byDue, dueLabel, isLate } from "./commands.js";
+
+/** The "Today 5:00 pm" beside a dated reminder, red once it's late. */
+export function dueTag(task) {
+  const el = document.createElement("small");
+  el.className = `due${!task.done && isLate(task) ? " late" : ""}`;
+  el.textContent = dueLabel(task, state.S.h24);
+  return el;
+}
 
 export async function renderWidgets() {
   const tasks = await store.get("tasks", []);
-  const open = tasks.filter((t) => !t.done);
+  const open = tasks.filter((t) => !t.done).sort(byDue); // dated ones first
 
   $("#rm-count").textContent = open.length;
   const list = $("#rm-list");
@@ -12,6 +21,7 @@ export async function renderWidgets() {
     const li = document.createElement("li");
     li.innerHTML = `<span class="circle" role="button" aria-label="Complete"></span><span></span>`;
     li.lastChild.textContent = task.text;
+    li.lastChild.title = task.text;
     li.firstChild.onclick = async (e) => {
       e.stopPropagation();
       li.classList.add("done");
@@ -19,6 +29,7 @@ export async function renderWidgets() {
       await store.set("tasks", tasks);
       setTimeout(() => document.dispatchEvent(new Event("tasks")), 450);
     };
+    if (task.due) li.append(dueTag(task));
     list.appendChild(li);
   });
 

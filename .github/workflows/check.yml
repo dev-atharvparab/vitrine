@@ -23,5 +23,8 @@ jobs:
       - name: JavaScript parses
         run: for f in src/js/*.js scripts/*.mjs; do node --check "$f"; done
 
+      - name: Tests
+        run: npm test
+
       - name: Package builds
         run: node scripts/build-zip.mjs

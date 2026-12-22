@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Search your open tabs, bookmarks and history. Each is off until you switch it on in Settings, and the browser asks first.
+- Commands in the search field: sums (`25*18`, `15% of 240`), unit and currency conversions (`10 km in miles`, `50 usd in inr`), `timer 15`, and `remind me to call mum tomorrow 5pm`.
+- Reminders can have a due date. Dated ones come first in the Glass widget and turn red when they're late.
+
+### Fixed
+- After closing Reminders or Notes with Esc, typing went into the hidden field instead of search.
+
 ## [1.1.0] - 2026-12-22
 
 ### Added

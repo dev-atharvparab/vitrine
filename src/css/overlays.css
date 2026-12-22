@@ -15,7 +15,7 @@ body.spot .spot-box { transform: none; }
 #spot-q { flex: 1; background: none; border: none; outline: none; font-size: 22px; }
 #spot-q::placeholder { color: rgba(255,255,255,.5); }
 .spot-hint { font-size: 12px; color: rgba(255,255,255,.45); white-space: nowrap; }
-#spot-results { margin-top: 14px; max-height: 60vh; overflow-y: auto; }
+#spot-results { margin-top: 14px; max-height: 60vh; overflow-y: auto; scrollbar-width: none; }
 .spot-group { border-radius: 18px; padding: 6px; margin-bottom: 12px; }
 .spot-title { font-size: 13px; font-weight: 700; color: rgba(255,255,255,.6); padding: 8px 14px 4px; }
 .spot-row { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 12px; cursor: pointer; font-size: 15px; }
@@ -24,6 +24,9 @@ body.spot .spot-box { transform: none; }
 .mini { width: 30px; height: 30px; border-radius: 8px; background: #fff; display: grid; place-items: center; flex-shrink: 0; overflow: hidden; color: #333; font-weight: 700; }
 .mini img { width: 70%; height: 70%; object-fit: contain; }
 .mini.dark { background: rgba(28,28,30,.8); }
+.mini.glyph { background: rgba(255,255,255,.16); color: #fff; font-size: 17px; font-weight: 500; }
+.spot-tips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 2px 20px; font-size: 13px; color: rgba(255,255,255,.7); text-shadow: var(--text-shadow); }
+.spot-tips b { font-weight: 500; padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,.28); color: rgba(255,255,255,.9); }
 .spot-row .sub { color: rgba(255,255,255,.55); font-size: 13px; margin-left: auto; white-space: nowrap; }
 .spot-row.sel .sub { color: rgba(255,255,255,.85); }
 
@@ -102,6 +105,8 @@ input[type="range"]::-webkit-slider-thumb { appearance: none; width: 26px; heigh
 #task-list li { display: flex; align-items: center; gap: 14px; min-height: 46px; padding: 0 16px; position: relative; font-size: 16px; }
 #task-list li.done span:nth-child(2) { color: #8e8e93; }
 #task-list li span:nth-child(2) { flex: 1; }
+#task-list .due { font-size: 13px; color: #8e8e93; white-space: nowrap; }
+#task-list .due.late { color: #ff8a80; }
 #task-list .del { color: var(--red); font-size: 14px; opacity: 0; transition: opacity .15s; }
 #task-list li:hover .del { opacity: 1; }
 

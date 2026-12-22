@@ -12,6 +12,7 @@
     "dev": "node scripts/dev-server.mjs",
     "icons": "node scripts/build-icons.mjs",
     "screenshots": "node scripts/screenshots.mjs",
+    "test": "node --test test/commands.test.mjs",
     "zip": "node scripts/build-zip.mjs"
   }
 }

@@ -1,6 +1,7 @@
 // Sheets: Reminders, Notes and Settings.
 import { store, state, saveSettings, applyStyle, $, $$, esc, applyGlass, ENGINES, DEFAULTS, defaultEngine, onStored } from "./core.js";
-import { renderWidgets, applyWidgets, WIDGETS, SLOTS, slotsUsed, batteryOk } from "./widgets.js";
+import { renderWidgets, dueTag, applyWidgets, WIDGETS, SLOTS, slotsUsed, batteryOk } from "./widgets.js";
+import { SOURCES, available, enabled, setSource, onSourcesChanged } from "./library.js";
 import { addClock, removeClock, renderWorld, MAX_CLOCKS } from "./worldclock.js";
 import { applyWallpaper, setUploadedWallpaper, hasUploadedWallpaper } from "./wallpaper.js";
 import { loadWeather } from "./weather.js";
@@ -22,11 +23,12 @@ export function openSheet(pane, focus) {
   $$(".sheet-body section").forEach((s) => s.classList.toggle("active", s.dataset.pane === pane));
   document.body.classList.add("sheet-open");
   const target = focus || { tasks: "#task-input", notes: "#notes" }[pane];
-  if (target) setTimeout(() => $(target).focus(), 350);
+  if (target) setTimeout(() => { if (sheetOpen()) $(target).focus(); }, 350);
 }
 
 export function closeSheet() {
   document.body.classList.remove("sheet-open");
+  document.activeElement?.blur(); // or the next letters typed would go into the hidden field, not search
   renderWidgets();
 }
 
@@ -40,8 +42,9 @@ async function renderTasks() {
     li.className = task.done ? "done" : "";
     li.innerHTML = `<span class="circle" role="button" aria-label="Toggle"></span><span></span><button class="del">Delete</button>`;
     li.children[1].textContent = task.text;
+    if (task.due) li.children[1].after(dueTag(task));
     li.children[0].onclick = () => update((t) => { t[i].done = !t[i].done; });
-    li.children[2].onclick = () => update((t) => { t.splice(i, 1); });
+    $(".del", li).onclick = () => update((t) => { t.splice(i, 1); });
     list.appendChild(li);
   });
 }
@@ -152,6 +155,7 @@ function initSettings() {
 
   initClockSettings();
   initEngineSettings();
+  initLibrarySettings();
   initWidgetSettings();
   initBackupSettings();
   initAbout();
@@ -234,6 +238,25 @@ function initEngineSettings() {
   };
   sel.onchange = () => { state.S.engine = sel.value; saveSettings(); sync(); };
   syncers.push(sync);
+  sync();
+}
+
+// ---- Searching tabs, bookmarks and history ----
+// The browser's permission is the setting, so a switch always shows what's really allowed.
+function initLibrarySettings() {
+  if (!available) return; // the dev server
+  const box = $("#s-library");
+  $("#s-library-part").classList.remove("hide");
+  box.innerHTML = SOURCES.map(([k, label]) => `<label class="row">${label}<input type="checkbox" class="switch" data-k="${k}"></label>`).join("");
+  const sync = async () => {
+    const on = await enabled();
+    $$("input", box).forEach((c) => (c.checked = on.includes(c.dataset.k)));
+  };
+  $$("input", box).forEach((c) => (c.onchange = () => {
+    // called directly from the click, as the browser requires before it will ask
+    setSource(c.dataset.k, c.checked).catch(() => {}).then(sync);
+  }));
+  onSourcesChanged(sync);
   sync();
 }
 

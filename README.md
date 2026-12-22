@@ -30,6 +30,8 @@ Switch in **Settings → Style**, or press <kbd>Alt</kbd> + <kbd>S</kbd> anywher
 ## What it does
 
 - **Quick search.** Start typing anywhere. Your shortcuts show up first, then web searches. Pick your default engine from 13 (Google, DuckDuckGo, Bing, Brave, Perplexity, ChatGPT, Claude, YouTube, Wikipedia, Maps, GitHub, Reddit, Amazon), or prefix a query to use another: `yt`, `gpt`, `cl`, `pp`, `wiki`…
+- **Your browser, too.** Optionally search open tabs, bookmarks and history from the same field. Each is off until you allow it, and results never leave your computer.
+- **Commands.** Type `25*18`, `10 km in miles`, `50 usd in inr`, `timer 15` or `remind me to call mum tomorrow 5pm`, then press Enter.
 - **Shortcuts.** High-resolution logos, cached locally so tabs open instantly. White logos get a dark tile automatically. The Glass dock holds the first six; **All Apps** shows every one. Press and hold an icon to rearrange, rename, change its link or give it your own icon (a link or an uploaded image).
 - **Widgets.** Weather, calendar, reminders, notes, battery, a Pomodoro timer and world clocks. Switch each one on or off in Settings. Reminders can be ticked off from the widget itself.
 - **Timer.** A Pomodoro timer in every style (<kbd>Alt</kbd> + <kbd>P</kbd>) that keeps running across new tabs and chimes when time's up.
@@ -84,6 +86,7 @@ Everything you enter (settings, shortcuts, reminders, notes, an uploaded wallpap
 | `bing.com` | Photo of the day, if that wallpaper is selected |
 | `gstatic.com` | Website logos for your shortcuts |
 | `open-meteo.com` | Weather for the city you enter, and the time zone of a world clock city |
+| `api.frankfurter.dev` | Exchange rates, once a day at most, only after you type a currency conversion |
 | `api.github.com` | Once a day, whether a newer Vitrine exists (can be turned off) |
 
 Details in [PRIVACY.md](PRIVACY.md).
@@ -96,6 +99,7 @@ No dependencies; only Node 18+ and a Chromium browser for the helper scripts.
 npm run dev          # http://localhost:5173 — add /__demo?style=minimal for sample data
 npm run icons        # render assets/icon.svg → src/icons/*.png
 npm run screenshots  # regenerate docs/screenshots with headless Chrome
+npm test             # check the command parser
 npm run zip          # package src/ → dist/vitrine-vX.Y.Z.zip
 ```
 
@@ -112,7 +116,10 @@ src/
     clock.js  calendar.js  weather.js  icons.js
     wallpaper.js     photo + adaptive shading
     apps.js          shortcuts, dock, All Apps, edit mode
-    spotlight.js     search
+    spotlight.js     search field and its results
+    commands.js      sums, conversions, timers, reminders (parsing only)
+    library.js       open tabs, bookmarks, history (optional permissions)
+    rates.js         exchange rates
     sheets.js        reminders, notes, settings
     widgets.js       widget rendering, which widgets show, battery
     timer.js         Pomodoro timer

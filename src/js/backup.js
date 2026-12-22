@@ -86,7 +86,12 @@ function cleanTasks(tasks) {
   if (!Array.isArray(tasks)) return null;
   return tasks
     .filter((t) => plain(t) && typeof t.text === "string")
-    .map((t) => ({ text: t.text.slice(0, 500), done: !!t.done }));
+    .map((t) => ({
+      text: t.text.slice(0, 500),
+      done: !!t.done,
+      // a due time must be a real date (the limit is the year 9999)
+      ...(Number.isFinite(t.due) && t.due > 0 && t.due < 253370764800000 && { due: t.due, ...(t.day === true && { day: true }) }),
+    }));
 }
 
 /**
