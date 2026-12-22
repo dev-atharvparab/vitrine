@@ -9,6 +9,9 @@ All notable changes to this project are documented here. The format follows [Kee
 - Commands in the search field: sums (`25*18`, `15% of 240`), unit and currency conversions (`10 km in miles`, `50 usd in inr`), `timer 15`, and `remind me to call mum tomorrow 5pm`.
 - Reminders can have a due date. Dated ones come first in the Glass widget and turn red when they're late.
 
+### Changed
+- Settings is split into five short sections instead of one long list, with slim scrollbars.
+
 ### Fixed
 - After closing Reminders or Notes with Esc, typing went into the hidden field instead of search.
 

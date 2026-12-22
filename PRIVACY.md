@@ -43,7 +43,7 @@ Searches are performed by opening the search engine you choose, exactly as if yo
 | `history` (optional) | Find pages you've visited from the search field |
 | Host access to the services above | Download the photo, logos and weather |
 
-The optional permissions are off until you switch them on in **Settings → Also Search**, and switching one off removes it. Vitrine reads tabs, bookmarks and history only while you're searching, shows the matches on screen, and neither saves nor sends them.
+The optional permissions are off until you switch them on in **Settings → Search**, and switching one off removes it. Vitrine reads tabs, bookmarks and history only while you're searching, shows the matches on screen, and neither saves nor sends them.
 
 ## Contact
 

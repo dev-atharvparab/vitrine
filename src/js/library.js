@@ -7,6 +7,15 @@ const api = globalThis.chrome?.permissions;
 export const SOURCES = [["tabs", "Open Tabs"], ["bookmarks", "Bookmarks"], ["history", "History"]];
 export const available = !!api?.request;
 
+/**
+ * True when these files are newer than the version the browser has loaded, which happens when an
+ * unpacked copy is updated in place. The browser then refuses the new permissions until a reload.
+ */
+export function needsReload() {
+  const { permissions = [], optional_permissions: optional = [] } = chrome.runtime.getManifest();
+  return SOURCES.some(([k]) => !optional.includes(k) && !permissions.includes(k));
+}
+
 export const enabled = async () => (available ? (await api.getAll()).permissions.filter((p) => SOURCES.some(([k]) => k === p)) : []);
 
 /** Must be called straight from a click: the browser shows its own prompt. Resolves to the new state. */

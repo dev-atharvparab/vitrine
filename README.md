@@ -30,7 +30,7 @@ Switch in **Settings → Style**, or press <kbd>Alt</kbd> + <kbd>S</kbd> anywher
 ## What it does
 
 - **Quick search.** Start typing anywhere. Your shortcuts show up first, then web searches. Pick your default engine from 13 (Google, DuckDuckGo, Bing, Brave, Perplexity, ChatGPT, Claude, YouTube, Wikipedia, Maps, GitHub, Reddit, Amazon), or prefix a query to use another: `yt`, `gpt`, `cl`, `pp`, `wiki`…
-- **Your browser, too.** Optionally search open tabs, bookmarks and history from the same field. Each is off until you allow it, and results never leave your computer.
+- **Your browser, too.** Optionally search open tabs, bookmarks and history from the same field. Each is off until you allow it in **Settings → Search**, and results never leave your computer.
 - **Commands.** Type `25*18`, `10 km in miles`, `50 usd in inr`, `timer 15` or `remind me to call mum tomorrow 5pm`, then press Enter.
 - **Shortcuts.** High-resolution logos, cached locally so tabs open instantly. White logos get a dark tile automatically. The Glass dock holds the first six; **All Apps** shows every one. Press and hold an icon to rearrange, rename, change its link or give it your own icon (a link or an uploaded image).
 - **Widgets.** Weather, calendar, reminders, notes, battery, a Pomodoro timer and world clocks. Switch each one on or off in Settings. Reminders can be ticked off from the widget itself.

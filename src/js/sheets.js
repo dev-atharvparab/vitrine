@@ -1,7 +1,7 @@
 // Sheets: Reminders, Notes and Settings.
 import { store, state, saveSettings, applyStyle, $, $$, esc, applyGlass, ENGINES, DEFAULTS, defaultEngine, onStored } from "./core.js";
 import { renderWidgets, dueTag, applyWidgets, WIDGETS, SLOTS, slotsUsed, batteryOk } from "./widgets.js";
-import { SOURCES, available, enabled, setSource, onSourcesChanged } from "./library.js";
+import { SOURCES, available, enabled, setSource, onSourcesChanged, needsReload } from "./library.js";
 import { addClock, removeClock, renderWorld, MAX_CLOCKS } from "./worldclock.js";
 import { applyWallpaper, setUploadedWallpaper, hasUploadedWallpaper } from "./wallpaper.js";
 import { loadWeather } from "./weather.js";
@@ -22,8 +22,20 @@ export function openSheet(pane, focus) {
   $("#sheet-title").textContent = TITLES[pane];
   $$(".sheet-body section").forEach((s) => s.classList.toggle("active", s.dataset.pane === pane));
   document.body.classList.add("sheet-open");
+  $("#sheet").classList.toggle("wide", pane === "settings");
+  if (pane === "settings" && focus) showPart($(focus).closest(".set-part").dataset.part);
   const target = focus || { tasks: "#task-input", notes: "#notes" }[pane];
   if (target) setTimeout(() => { if (sheetOpen()) $(target).focus(); }, 350);
+}
+
+/** Shows one part of Settings; it stays chosen while the tab is open. */
+function showPart(name) {
+  $$("#set-nav button").forEach((b) => {
+    b.classList.toggle("on", b.dataset.part === name);
+    b.setAttribute("aria-current", b.dataset.part === name);
+  });
+  $$(".set-part").forEach((p) => p.classList.toggle("on", p.dataset.part === name));
+  $(".sheet-body").scrollTop = 0;
 }
 
 export function closeSheet() {
@@ -103,6 +115,7 @@ function segmented(id, key, after) {
 
 function initSettings() {
   const { S } = state;
+  $$("#set-nav button").forEach((b) => (b.onclick = () => showPart(b.dataset.part)));
 
   segmented("s-style", "style", applyStyle);
 
@@ -245,7 +258,8 @@ function initEngineSettings() {
 // The browser's permission is the setting, so a switch always shows what's really allowed.
 function initLibrarySettings() {
   if (!available) return; // the dev server
-  const box = $("#s-library");
+  const box = $("#s-library"), foot = $("#s-library-foot"), note = foot.textContent;
+  const say = (text) => { foot.textContent = text || note; foot.classList.toggle("warn", !!text); };
   $("#s-library-part").classList.remove("hide");
   box.innerHTML = SOURCES.map(([k, label]) => `<label class="row">${label}<input type="checkbox" class="switch" data-k="${k}"></label>`).join("");
   const sync = async () => {
@@ -253,9 +267,20 @@ function initLibrarySettings() {
     $$("input", box).forEach((c) => (c.checked = on.includes(c.dataset.k)));
   };
   $$("input", box).forEach((c) => (c.onchange = () => {
+    const wanted = c.checked;
+    say("");
     // called directly from the click, as the browser requires before it will ask
-    setSource(c.dataset.k, c.checked).catch(() => {}).then(sync);
+    setSource(c.dataset.k, wanted).then(
+      (on) => { if (wanted && !on) say("Not switched on, because the browser's request wasn't allowed."); },
+      (err) => say(`The browser refused: ${err.message}`),
+    ).then(sync);
   }));
+  if (needsReload()) {
+    $$("input", box).forEach((c) => (c.disabled = true));
+    say("Vitrine was updated, but the browser is still running the older version. Reload it to use these. Open new tabs may close; nothing you've saved is lost.");
+    $("#s-reload").classList.remove("hide");
+    $("#s-reload").onclick = () => chrome.runtime.reload();
+  }
   onSourcesChanged(sync);
   sync();
 }

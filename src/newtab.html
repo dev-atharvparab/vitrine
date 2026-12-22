@@ -223,7 +223,17 @@
         <p class="foot">The timer keeps running across new tabs. A chime plays when time's up if a Vitrine tab you've clicked in is still open (browsers block sound in untouched tabs). Alt + P opens it.</p>
       </section>
 
+      <!-- Settings: a list of parts on the left, one short part at a time on the right -->
       <section data-pane="settings">
+        <nav class="set-nav" id="set-nav" aria-label="Settings sections">
+          <button data-part="look" class="on"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M10 3v14M10 6.5h5.8M10 10h7M10 13.5h5.8"/></svg>Appearance</button>
+          <button data-part="time"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.6 1.8"/></svg>Clock &amp; Weather</button>
+          <button data-part="find"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="5.2"/><path d="m13 13 3.8 3.8"/></svg>Search</button>
+          <button data-part="home"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="6" rx="1.6"/><rect x="11" y="3" width="6" height="6" rx="1.6"/><rect x="3" y="11" width="6" height="6" rx="1.6"/><rect x="11" y="11" width="6" height="6" rx="1.6"/></svg>Home Screen</button>
+          <button data-part="about"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v9M6.5 8.8 10 12.3l3.5-3.5M4 13.5V16h12v-2.5"/></svg>Backup &amp; About</button>
+        </nav>
+
+        <div class="set-part on" data-part="look">
         <div class="group-label">Style</div>
         <div class="group">
           <div class="row">
@@ -251,6 +261,9 @@
           <div class="row">Glass<span class="range-ends">Frosted</span><input id="s-glass" type="range" min="0" max="100"><span class="range-ends">Clear</span></div>
         </div>
 
+        </div>
+
+        <div class="set-part" data-part="time">
         <div class="group-label">Clock &amp; Weather</div>
         <div class="group">
           <label class="row">24-Hour Time<input type="checkbox" class="switch" id="s-24h"></label>
@@ -264,6 +277,9 @@
         </div>
         <p class="foot">Up to three. They show in the World Clock widget and under Minimal's header.</p>
 
+        </div>
+
+        <div class="set-part" data-part="find">
         <div class="group-label">Search</div>
         <div class="group">
           <label class="row">Default Search<select id="s-engine" class="right"></select></label>
@@ -272,20 +288,27 @@
         <div id="s-library-part" class="hide">
           <div class="group-label">Also Search</div>
           <div class="group" id="s-library"></div>
-          <p class="foot">Your browser asks before each one is switched on. Results stay on this computer.</p>
+          <p class="foot" id="s-library-foot">Your browser asks before each one is switched on. Results stay on this computer.</p>
+          <button id="s-reload" class="link-btn hide">Reload Vitrine</button>
         </div>
 
-        <div class="group-label">Widgets</div>
+        </div>
+
+        <div class="set-part" data-part="home">
+        <div class="group-label">Glass Widgets</div>
         <div class="group" id="s-widgets"></div>
-        <p class="foot" id="s-widgets-foot">Widgets show in the Glass style. There's room for six small ones; Reminders takes two.</p>
+        <p class="foot" id="s-widgets-foot">There's room for six. Reminders counts as two.</p>
 
         <div class="group-label">Shortcuts</div>
         <div class="group">
           <button class="row tappable" id="s-add">Add Website<span class="chev">›</span></button>
           <button class="row tappable" id="s-edit">Edit Home Screen<span class="chev">›</span></button>
         </div>
-        <p class="foot">Press and hold an icon to move, rename or remove it. Alt + 1–9 opens your first nine shortcuts.</p>
+        <p class="foot">Press and hold an icon to move, rename or remove it.</p>
 
+        </div>
+
+        <div class="set-part" data-part="about">
         <div class="group-label">Backup</div>
         <div class="group">
           <button class="row tappable" id="s-export">Export Backup<span class="chev">›</span></button>
@@ -299,6 +322,7 @@
           <label class="row">Tell Me About Updates<input type="checkbox" class="switch" id="s-updates"></label>
         </div>
         <p class="foot">Checks GitHub once a day for a newer release. Nothing about you is sent.</p>
+        </div>
       </section>
     </div>
   </div>
